@@ -150,7 +150,7 @@ test('application metadata is generated from the shared canonical input and froz
   assert.deepEqual(catalog.APPLICATION_GUIDANCE, input.application);
   assert.equal(catalog.APPLICATION_GUIDANCE.sourceId, 'application:choices:2027-28');
   assert.equal(catalog.APPLICATION_GUIDANCE.applySourceId, 'application:portal:choices-2027-28');
-  assert.equal(catalog.SOURCE_INFO.applicationGuidance.checkedAt, '2026-10-21');
+  assert.equal(catalog.SOURCE_INFO.applicationGuidance.checkedAt, '2026-12-17');
   assert.equal(Object.isFrozen(catalog.APPLICATION_GUIDANCE.checklist[0]), true);
   assert.match(catalog.SOURCE_INFO.sourceInputHashes[INPUT_PATHS.application], /^[a-f0-9]{64}$/u);
 });

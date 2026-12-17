@@ -17,8 +17,9 @@ for (const [instant, localDate, status] of [
   ['2026-11-07T08:00:00.000Z', '2026-11-07', 'between_windows'],
   ['2026-12-01T07:59:59.999Z', '2026-11-30', 'between_windows'],
   ['2026-12-01T08:00:00.000Z', '2026-12-01', 'late_started'],
-  ['2027-01-01T07:59:59.999Z', '2026-12-31', 'late_started'],
-  ['2027-01-01T08:00:00.000Z', '2027-01-01', 'needs_review']
+  ['2027-01-01T08:00:00.000Z', '2027-01-01', 'late_started'],
+  ['2027-02-01T07:59:59.999Z', '2027-01-31', 'late_started'],
+  ['2027-02-01T08:00:00.000Z', '2027-02-01', 'needs_review']
 ]) {
   test('Los Angeles calendar boundary ' + instant, () => {
     const now = new Date(instant);
@@ -39,7 +40,7 @@ test('closing-day guidance never invents a midnight cutoff or live portal availa
 });
 test('stale guidance withholds window facts and canonical summaries cannot revive expired dates', () => {
   for (const language of ['en', 'es']) {
-    const view = getApplicationGuidance({ language, now: new Date('2027-01-01T08:00:00Z') });
+    const view = getApplicationGuidance({ language, now: new Date('2027-02-01T08:00:00Z') });
     assert.equal(view.status, 'needs_review');
     assert.equal(view.dates, null);
     assert.equal(view.datesSummary, null);
