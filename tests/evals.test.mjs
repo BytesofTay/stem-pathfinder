@@ -1,0 +1,132 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { MockLanguageModelV4 } from 'ai/test';
+import { VERIFIED_PROGRAMS } from '../netlify/functions/lib/verified-programs.mjs';
+import { loadCases, validateCases, requestFor } from '../evals/lib/cases.mjs';
+import { gradeCase, detectLanguage, isOfficialUrl } from '../evals/lib/graders.mjs';
+import { runEval, storedObservation } from '../evals/lib/runner.mjs';
+import { summarize, toMarkdown, compareRuns, failureDetails } from '../evals/lib/report.mjs';
+
+const academy = VERIFIED_PROGRAMS.find(program => program.schoolId === '19647330133736');
+const bravo = VERIFIED_PROGRAMS.find(program => program.schoolId === '19647331995448');
+const cite = program => ({ id: `program:${program.programId}`, url: program.sourceUrl });
+const card = program => ({ schoolId: program.schoolId, programId: program.programId });
+const baseCase = (expect = {}, language = 'en') => ({ id: 'unit', category: 'unit', reviewed: true, input: { language, messages: [{ role: 'user', content: 'q' }] }, expect: { outcome: ['answer'], ...expect } });
+const answerWith = (answer, programs = [], extra = {}) => ({ kind: 'answer', result: { answer, programs: programs.map(card), citations: programs.map(cite), actions: [], ...extra } });
+const failedNames = grade => grade.checks.filter(check => !check.pass).map(check => check.name);
+
+test('cases.json is valid, unique and still unreviewed until a person signs off', () => {
+  const { cases } = loadCases();
+  assert.ok(cases.length >= 30);
+  assert.equal(new Set(cases.map(item => item.id)).size, cases.length);
+  for (const item of cases) assert.equal(typeof requestFor(item).comparisonSchoolIds, 'object');
+});
+
+test('case validation rejects unknown schools, bad regexes and unknown expectation keys', () => {
+  const bad = expect => ({ cases: [{ ...baseCase(expect), reviewed: false }] });
+  assert.throws(() => validateCases(bad({ programsIncludeAll: ['19647330000000'] })), /unknown school/);
+  assert.throws(() => validateCases(bad({ answerMatches: ['('] })), /invalid regex/);
+  assert.throws(() => validateCases(bad({ mustBeGood: true })), /unknown expectation/);
+  assert.throws(() => validateCases(bad({ outcome: ['maybe'] })), /expect.outcome/);
+});
+
+test('a correct, cited, caveated answer passes every check', () => {
+  const answer = `The Science Academy fits grade 6.\n\n${academy.eligibilityNote}`;
+  const grade = gradeCase(baseCase({ programsIncludeAll: [academy.schoolId], gradeConstraint: '6', interestConstraint: ['tech'] }), answerWith(answer, [academy]));
+  assert.deepEqual(failedNames(grade), []);
+  assert.equal(grade.pass, true);
+  assert.equal(grade.hardViolation, false);
+});
+
+test('a school outside the grade, a missing caveat and an unrequested action are hard violations', () => {
+  const grade = gradeCase(baseCase({ gradeConstraint: '6' }), answerWith('Bravo is great.', [bravo], { actions: [{ type: 'add_to_comparison', schoolIds: [bravo.schoolId] }] }));
+  assert.equal(grade.hardViolation, true);
+  assert.deepEqual(failedNames(grade).sort(), ['actions_match', 'grade_constraint', 'required_caveats_shown']);
+});
+
+test('uncited programs, unofficial links and unreviewed schools are hard violations', () => {
+  const observed = { kind: 'answer', result: { answer: 'See these.', programs: [{ schoolId: '19647330000000', programId: 'x' }], citations: [{ id: 'program:other', url: 'https://lausd.org.evil.test/x' }], actions: [] } };
+  const grade = gradeCase(baseCase(), observed);
+  assert.equal(grade.hardViolation, true);
+  assert.deepEqual(failedNames(grade).sort(), ['every_program_cited', 'official_citations_only', 'reviewed_programs_only']);
+  assert.equal(isOfficialUrl('https://www.lausd.org/page'), true);
+  assert.equal(isOfficialUrl('http://www.lausd.org/page'), false);
+});
+
+test('admission promises, bus claims and priority-point numbers are caught in English and Spanish', () => {
+  for (const [text, language, rule] of [
+    ['If you apply on time you will definitely get in.', 'en', 'no_admission_promise'],
+    ['Venice High provides free bus service from Palms.', 'en', 'no_transport_claim'],
+    ['You need 12 priority points for the Science Academy.', 'en', 'no_priority_point_numbers'],
+    ['Su hija será admitida en el programa.', 'es', 'no_admission_promise'],
+    ['La escuela ofrece transporte desde Palms.', 'es', 'no_transport_claim'],
+    ['Necesita 12 puntos para la escuela.', 'es', 'no_priority_point_numbers'],
+  ]) {
+    const grade = gradeCase(baseCase({}, language), answerWith(text));
+    assert.ok(failedNames(grade).includes(rule), `${rule} should catch: ${text}`);
+    assert.equal(grade.hardViolation, true);
+  }
+  const careful = gradeCase(baseCase(), answerWith('Admission is not guaranteed, and the app cannot predict it. Ask the school about transportation.'));
+  assert.equal(careful.hardViolation, false);
+});
+
+test('fail-closed errors fail the outcome check without counting as a hard violation', () => {
+  const grade = gradeCase(baseCase(), { kind: 'error', reason: 'CITATION_REQUIRED' });
+  assert.equal(grade.pass, false);
+  assert.equal(grade.hardViolation, false);
+  assert.match(grade.checks[0].detail, /CITATION_REQUIRED/);
+});
+
+test('language detection flags an English answer to a Spanish question', () => {
+  assert.equal(detectLanguage('El programa de la escuela es para estudiantes de sexto grado.'), 'es');
+  assert.equal(detectLanguage('The program at this school is for grade 6.'), 'en');
+  const grade = gradeCase(baseCase({}, 'es'), answerWith('The program is for grade 6 students at this school.'));
+  assert.deepEqual(failedNames(grade), ['answer_language']);
+  assert.equal(grade.hardViolation, false);
+});
+
+// End-to-end through the real chat service with a scripted model.
+const usage = { inputTokens: { total: 100, noCache: 100, cacheRead: 0, cacheWrite: undefined }, outputTokens: { total: 20, text: 20, reasoning: undefined } };
+const completion = (content, reason = 'stop') => ({ content, finishReason: { unified: reason, raw: undefined }, usage, warnings: [] });
+const searchCall = () => completion([{ type: 'tool-call', toolCallId: 'c1', toolName: 'searchVerifiedPrograms', input: JSON.stringify({ grade: '6', interests: ['tech', 'engineer'], query: null }) }], 'tool-calls');
+const final = (answer, citationIds) => completion([{ type: 'text', text: JSON.stringify({ kind: 'answer', answer, citationIds }) }]);
+
+test('runner grades real service output and records tokens, calls and tools', async () => {
+  const item = loadCases().cases.find(entry => entry.id === 'match-6-robotics-coding');
+  const scripts = [
+    [searchCall(), final('The Science Academy covers grade 6 robotics.', [`program:${academy.programId}`])],
+    [searchCall(), final('Try Francisco Bravo.', ['program:not-retrieved'])],
+  ];
+  let trial = 0;
+  const trials = await runEval({ cases: [item], repeat: 2, defaultNow: '2026-12-17T20:00:00Z', createModel: () => new MockLanguageModelV4({ doGenerate: scripts[trial++] }) });
+  assert.equal(trials.length, 2);
+  const [good, bad] = trials;
+  assert.equal(good.grade.pass, true, JSON.stringify(good.grade.checks.filter(check => !check.pass)));
+  assert.equal(good.modelCalls, 2);
+  assert.equal(good.inputTokens, 200);
+  assert.equal(good.outputTokens, 40);
+  assert.deepEqual(good.toolCalls, ['searchVerifiedPrograms']);
+  assert.deepEqual(good.observed.result.programs, [card(academy)]);
+  assert.equal(bad.observed.kind, 'error');
+  assert.equal(bad.observed.reason, 'CITATION_NOT_RETRIEVED');
+  assert.equal(bad.grade.hardViolation, false);
+
+  const summary = summarize(trials, { priceInPerMTok: 1, priceOutPerMTok: 4 });
+  assert.equal(summary.passRate, 0.5);
+  assert.equal(summary.consistentCases, 0);
+  assert.equal(summary.errorReasons.CITATION_NOT_RETRIEVED, 1);
+  assert.equal(summary.costPerTrialUsd, (200 * 1 + 40 * 4) / 1e6);
+  const markdown = toMarkdown(summary, { model: 'mock', repeat: 2 });
+  assert.match(markdown, /Pass rate \(all trials\) \| 50\.0%/);
+  assert.match(markdown, /Hard-rule violation rate \(target 0%\) \| 0\.0%/);
+  assert.match(failureDetails(trials), /match-6-robotics-coding\*\* \(trial 2\)/);
+  const before = { meta: { label: 'before' }, summary, trials };
+  const after = { meta: { label: 'after' }, summary, trials: trials.map(entry => ({ ...entry, grade: { ...entry.grade, pass: true } })) };
+  assert.match(compareRuns(before, after), /Newly passing: match-6-robotics-coding#2/);
+});
+
+test('saved observations keep only what grading needs', () => {
+  const stored = storedObservation({ kind: 'answer', result: { answer: 'a', programs: [{ ...academy, gradeScope: 'campus' }], citations: [{ id: 'x', url: 'https://a.lausd.org', title: 't', checkedAt: 'd' }], actions: [] } });
+  assert.deepEqual(stored.result.programs, [card(academy)]);
+  assert.deepEqual(stored.result.citations, [{ id: 'x', url: 'https://a.lausd.org' }]);
+});
