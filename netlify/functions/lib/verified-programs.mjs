@@ -11,7 +11,7 @@ function deepFreeze(value) {
   return value;
 }
 
-export const DATA_REVISION = "sha256:a16603501f62bd04f92a95df38c8b4a5dea522c78f19032800df785269a8dcc4";
+export const DATA_REVISION = "sha256:5b46b170afb06fb2b3aba5ffe0bf530b34e9117f06efde4e16165a2f22859ad5";
 
 export const SOURCE_INFO = deepFreeze({
   "schemaVersion": 1,
@@ -39,12 +39,12 @@ export const SOURCE_INFO = deepFreeze({
   "sourceInputHashes": {
     "lausd_magnet_app/web/schools_data.js": "9a4518cc65aa5e88a2ff154894628fdaea2d4fce4e56d0d4ea979f750ac4dead",
     "lausd_magnet_app/web/program_evidence.js": "35cca8a35e71bd499e4d440c90a876b859706fca834d7e4758827f17a0f16881",
-    "lausd_magnet_app/web/application-data.js": "2da6a2222413af9a7f9282ab3888224f3fd8c47a7174ddcd1fa502d2c7c3be07"
+    "lausd_magnet_app/web/application-data.js": "9da3f085c5505be4a1ccf08a12330ead6618ee609d08d97735e26616b3d70118"
   },
   "applicationGuidance": {
     "cycleId": "choices-2027-28",
-    "checkedAt": "2026-10-21",
-    "reviewBy": "2027-01-01",
+    "checkedAt": "2026-12-17",
+    "reviewBy": "2027-02-01",
     "sourceUrl": "https://www.lausd.org/apps/pages/index.jsp?uREC_ID=4432585&type=d&pREC_ID=2724498"
   }
 });
@@ -285,8 +285,8 @@ export const APPLICATION_GUIDANCE = deepFreeze({
   "lateOpens": "2026-12-01",
   "deadlineTime": null,
   "lateCloses": null,
-  "checkedAt": "2026-10-21",
-  "reviewBy": "2027-01-01",
+  "checkedAt": "2026-12-17",
+  "reviewBy": "2027-02-01",
   "sourceId": "application:choices:2027-28",
   "sourceUrl": "https://www.lausd.org/apps/pages/index.jsp?uREC_ID=4432585&type=d&pREC_ID=2724498",
   "sourceTitle": "LAUSD enrollment calendar",

@@ -1,5 +1,5 @@
 /* Canonical application facts and project preparation guidance.
- * Calendar rechecked 2026-10-21 on the official LAUSD enrollment calendar.
+ * Calendar rechecked 2026-12-17 on the official LAUSD enrollment calendar.
  * Only calendar dates are verified, not deadline hours, late closing dates,
  * available seats, admission decisions, or submission status.
  */
@@ -15,7 +15,7 @@ const APPLICATION_GUIDANCE_DATA = freezeApplicationData({
   timeZone: 'America/Los_Angeles', dateGranularity: 'calendar_day',
   opens: '2026-10-01', closes: '2026-11-06', lateOpens: '2026-12-01',
   deadlineTime: null, lateCloses: null,
-  checkedAt: '2026-10-21', reviewBy: '2027-01-01',
+  checkedAt: '2026-12-17', reviewBy: '2027-02-01',
   sourceId: 'application:choices:2027-28',
   sourceUrl: 'https://www.lausd.org/apps/pages/index.jsp?uREC_ID=4432585&type=d&pREC_ID=2724498',
   sourceTitle: 'LAUSD enrollment calendar', sourceTitleEs: 'Calendario de inscripción de LAUSD',

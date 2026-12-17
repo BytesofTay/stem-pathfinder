@@ -457,7 +457,7 @@ test('stale and unsupported-year application requests suppress old window dates 
   for (const [content, date] of [['What are the application dates?', '2027-02-01T20:00:00Z'], ['What are the dates for 2028–29?', '2026-10-21T20:00:00Z']]) {
     const model = sdkModel([appCall('dates'), final('Applications are open October 1 through November 6, 2026.', [])]);
     const result = await createChatService({ model, now: () => new Date(date) })(body(content));
-    assert.doesNotMatch(result.answer, /October 1|November 6|December 1/);
+    assert.doesNotMatch(result.answer, /October 1\b|November 6|December 1\b/);
     assert.match(result.answer, /review|verified|Confirm/i);
     assert.deepEqual(result.programs, []);
     assert(result.citations.length > 0);
