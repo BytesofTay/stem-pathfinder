@@ -8,8 +8,12 @@
     "test:chat": "node --test tests/chat-*.test.*",
     "test:api": "node --test tests/server.test.cjs tests/chat-server.test.mjs tests/impact-server.test.cjs",
     "test:e2e": "playwright test",
-    "test:unit": "node --test tests/matching.test.cjs tests/application-guide.test.cjs tests/application-guidance.test.mjs tests/evidence.test.cjs tests/chat-catalog.test.cjs tests/chat-core.test.mjs tests/chat-http.test.mjs tests/impact.test.mjs",
-    "impact": "node scripts/impact-report.mjs"
+    "test:unit": "node --test tests/matching.test.cjs tests/application-guide.test.cjs tests/application-guidance.test.mjs tests/evidence.test.cjs tests/chat-catalog.test.cjs tests/chat-core.test.mjs tests/chat-http.test.mjs tests/impact.test.mjs tests/evals.test.mjs",
+    "impact": "node scripts/impact-report.mjs",
+    "eval": "node evals/run.mjs",
+    "eval:check": "node evals/run.mjs --check",
+    "eval:regrade": "node evals/regrade.mjs",
+    "eval:compare": "node evals/compare.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.99",
