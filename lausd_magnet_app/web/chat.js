@@ -268,6 +268,7 @@ async function requestChat(request) {
   chatController = new AbortController();
   const timer = setTimeout(() => chatController && chatController.abort(), 30000);
   try {
+    if (typeof trackImpact === 'function') trackImpact('chat_question_sent');
     const response = await fetch('/api/chat', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },

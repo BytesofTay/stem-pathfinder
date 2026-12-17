@@ -41,6 +41,7 @@ function renderApplicationGuide(now = new Date()) {
       <p class="source-note">${escapeHtml(t('guideLocal'))}</p></fieldset></div>`;
   section.querySelectorAll('[data-checklist-step]').forEach(input => input.addEventListener('change', () => {
     const selected = [...section.querySelectorAll('[data-checklist-step]:checked')].map(element => Number(element.dataset.checklistStep));
+    if (input.checked) if (typeof trackImpact === 'function') trackImpact('checklist_started');
     try { localStorage.setItem(APPLICATION_CYCLE.checklistStorageKey, JSON.stringify(selected)); } catch {}
   }));
 }

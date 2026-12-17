@@ -17,6 +17,27 @@ db.exec(`CREATE TABLE IF NOT EXISTS saved_schools (
   PRIMARY KEY (visitor_id, school_name)
 )`);
 
+db.exec(`CREATE TABLE IF NOT EXISTS impact_records (
+  record_key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  version INTEGER NOT NULL
+)`);
+/* Local stand-in for the Netlify Blobs interface used by impact counters. */
+const getImpactRecord = db.prepare('SELECT value, version FROM impact_records WHERE record_key = ?');
+const insertImpactRecord = db.prepare('INSERT OR IGNORE INTO impact_records (record_key, value, version) VALUES (?, ?, 1)');
+const updateImpactRecord = db.prepare('UPDATE impact_records SET value = ?, version = version + 1 WHERE record_key = ? AND version = ?');
+const localImpactStore = {
+  async getWithMetadata(key) {
+    const row = getImpactRecord.get(key);
+    return row ? { data: JSON.parse(row.value), etag: String(row.version) } : null;
+  },
+  async setJSON(key, value, condition = {}) {
+    const json = JSON.stringify(value);
+    const result = condition.onlyIfNew ? insertImpactRecord.run(key, json) : updateImpactRecord.run(json, key, Number(condition.onlyIfMatch));
+    return { modified: result.changes === 1 };
+  },
+};
+
 const listSaved = db.prepare('SELECT school_name FROM saved_schools WHERE visitor_id = ? ORDER BY saved_at, school_name');
 const insertSaved = db.prepare('INSERT OR IGNORE INTO saved_schools (visitor_id, school_name) VALUES (?, ?)');
 const replaceSaved = db.transaction((visitorId, names) => {
@@ -57,18 +78,25 @@ const chatHandler = Promise.all([
   import('./netlify/functions/lib/chat-limit.mjs'),
 ]).then(([{ createChatHandler }, { createChatLimiter, createLocalUsageStore }]) =>
   createChatHandler({ reserve: createChatLimiter({ store: createLocalUsageStore() }) }));
+const impactHandler = import('./netlify/functions/lib/impact.mjs')
+  .then(({ createImpactHandler }) => createImpactHandler({ store: async () => localImpactStore }));
+async function forward(handler, req, res, context) {
+  const request = new Request(`http://${req.headers.host}${req.url}`, {
+    method: req.method, headers: req.headers,
+    ...(!['GET', 'HEAD'].includes(req.method) ? { body: req, duplex: 'half' } : {}),
+  });
+  const response = await (await handler)(request, context);
+  res.writeHead(response.status, Object.fromEntries(response.headers));
+  return res.end(Buffer.from(await response.arrayBuffer()));
+}
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  if (url.pathname === '/api/impact') {
+    try { return await forward(impactHandler, req, res); }
+    catch { return send(res, 503, { error: { code: 'UNAVAILABLE', message: 'Impact counting is temporarily unavailable.' } }); }
+  }
   if (url.pathname === '/api/chat') {
-    try {
-      const request = new Request(`http://${req.headers.host}${req.url}`, {
-        method: req.method, headers: req.headers,
-        ...(!['GET', 'HEAD'].includes(req.method) ? { body: req, duplex: 'half' } : {}),
-      });
-      const response = await (await chatHandler)(request, { ip: req.socket.remoteAddress });
-      res.writeHead(response.status, Object.fromEntries(response.headers));
-      return res.end(Buffer.from(await response.arrayBuffer()));
-    } catch { return send(res, 503, { error: { code: 'UNAVAILABLE', message: 'Chat is temporarily unavailable.' } }); }
+    try { return await forward(chatHandler, req, res, { ip: req.socket.remoteAddress }); } catch { return send(res, 503, { error: { code: 'UNAVAILABLE', message: 'Chat is temporarily unavailable.' } }); }
   }
   if (url.pathname === '/api/health' && req.method === 'GET') return send(res, 200, { ok: true });
   if (url.pathname === '/api/favorites') {

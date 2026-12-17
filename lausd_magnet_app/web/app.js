@@ -169,7 +169,7 @@ function syncSchoolButtons() {
 function toggleFavorite(name) {
   if (!allSchools.some(school => school.name === name)) return;
   if (favorites.has(name)) { favorites.delete(name); showToast(t('removedToast')); }
-  else { favorites.add(name); showToast(t('savedToast')); }
+  else { favorites.add(name); showToast(t('savedToast')); if (typeof trackImpact === 'function') trackImpact('school_saved'); }
   saveFavorites();
   syncSchoolButtons();
   if (currentTab === 'saved') renderSaved();
@@ -180,6 +180,7 @@ function toggleCompare(name) {
   else {
     if (compared.size >= 3) { showToast(tx('compareLimit', 'Compare up to three schools. Remove one first.')); return; }
     compared.add(name);
+    if (typeof trackImpact === 'function') trackImpact('comparison_added');
     showToast(tx('compareAdded', 'Added to comparison. Open Saved to compare.'));
   }
   localStorage.setItem(COMPARE_KEY, JSON.stringify([...compared]));
@@ -206,6 +207,7 @@ function addSchoolIdsToComparison(ids) {
   }
   result.total = compared.size;
   if (result.added.length) {
+    if (typeof trackImpact === 'function') trackImpact('comparison_added');
     try { localStorage.setItem(COMPARE_KEY, JSON.stringify([...compared])); }
     catch { result.persisted = false; }
     if (location.hash.startsWith('#shortlist/')) history.replaceState(null, '', '#shortlist/' + encodeURIComponent(JSON.stringify([...compared])));
@@ -245,9 +247,11 @@ function shareShortlist() {
   const names = [...compared].filter(name => allSchools.some(school => school.name === name));
   const url = new URL(location.href);
   url.hash = '#shortlist/' + encodeURIComponent(JSON.stringify(names));
+  if (typeof trackImpact === 'function') trackImpact('shortlist_shared');
   return copyLink(url.href, 'shortlistCopied');
 }
 function printShortlist() {
+  if (typeof trackImpact === 'function') trackImpact('shortlist_printed');
   document.body.classList.add('print-shortlist');
   window.print();
   document.body.classList.remove('print-shortlist');
@@ -374,7 +378,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* Data renders immediately; an unavailable optional API cannot hold the finder blank. */
   await loadSchools();
   const favoritesReady = loadFavorites();
-  if (!initShortlistFromURL()) initFromURL();
+  if (initShortlistFromURL() || initFromURL()) { if (typeof trackSharedLinkOpened === 'function') trackSharedLinkOpened(); }
   document.addEventListener('click', event => {
     const target = event.target.closest('[data-action]');
     if (!target) return;

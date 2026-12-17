@@ -72,7 +72,7 @@ function updateNext() {
 function quizNext() {
   if (document.getElementById('btn-next').disabled) return;
   if (qStep < QUIZ.length - 1) { qStep++; renderStep(); document.querySelector('#quiz-body h2')?.focus(); }
-  else showResults();
+  else { showResults(); if (typeof trackImpact === 'function') trackImpact('finder_completed'); }
 }
 function quizBack() { if (qStep > 0) { qStep--; renderStep(); document.querySelector('#quiz-body h2')?.focus(); } }
 function editInterests() {
