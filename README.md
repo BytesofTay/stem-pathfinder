@@ -61,6 +61,8 @@ Node unit checks cover grade ranges, reviewed evidence, safe rendering, share li
 
 The separate FastAPI scoring experiment remains isolated from the family-facing app. Provider calls are mocked by tests; no paid API key is needed to run the tests or browse the website. Hosted chat uses Netlify AI Gateway credits or a server-only OpenAI connection. See [hosted chat setup and limits](docs/HOSTED_CHAT.md).
 
+The site keeps anonymous daily impact counts (finder completions, saves, shortlists, official portal opens, English/Spanish split) with no cookies or identifiers. Read them with `IMPACT_STATS_TOKEN=... npm run impact -- --site https://stempathfinder.netlify.app`. See [impact counters](docs/IMPACT.md).
+
 ## Data refresh and publishing
 
 ```sh

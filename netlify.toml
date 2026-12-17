@@ -13,3 +13,8 @@
   from = "/api/favorites"
   to = "/.netlify/functions/favorites"
   status = 200
+
+[[redirects]]
+  from = "/api/impact"
+  to = "/.netlify/functions/impact"
+  status = 200
