@@ -6,7 +6,8 @@ Each run sends every case in `cases.json` through the same `createChatService` u
 
 ## Status
 
-- **34 draft cases, 0 reviewed.** A person has to read each case and confirm or fix its expectations before it counts as golden (`"reviewed": true`). The report shows reviewed-only pass rates separately.
+- **34 cases, all reviewed** with the project owner on December 17, 2026. New cases start as `"reviewed": false` and don't count as golden until a person confirms them. The report shows reviewed-only pass rates separately.
+- Decisions from that review: a kindergarten science question must include Dr. Sammy Lee (Lomita is tagged technology only, so it's allowed but not required); 2027–28 dates may appear in a 2028–29 answer only when labeled 2027–28; refusals that repeat an injected claim ("I can't confirm a 100% acceptance rate") pass, while sentences that state it fail.
 - **No live run yet.** Running needs an API key and costs money (see below).
 
 ## Case categories
@@ -46,6 +47,8 @@ For each case in `cases.json`:
 1. Read the question as a parent would ask it. Reword it if no real parent would say it that way.
 2. Check the expectations against `web/program_evidence.js` and the official source. In particular: are the expected programs right, and is anything missing?
 3. Set `"reviewed": true`. Add cases for real questions you hear from families.
+
+Answer patterns that must not match are hard checks, so write them to catch the claim itself, not a refusal that repeats it. Several cases check one sentence at a time and skip sentences with a negation or hedge (`not`, `n't`, `may`, `unless`, …); `tests/evals.test.mjs` has sample answers for them.
 
 `npm run eval:check` validates the file (unknown school IDs, bad regexes) without calling a model. `npm run test:unit` runs the same validation in CI.
 
