@@ -8,7 +8,7 @@ A bilingual school exploration prototype from **The STEM in Me**. Families choos
 
 - Use a two-question finder with an exact K–12 entry grade. Grade matching uses the directory’s actual lower and upper grades.
 - Explore 180 CDE school records flagged as LAUSD magnets. This school-level directory is **not a complete list of Choices programs**.
-- Read 11 curated program descriptions in English or Spanish, with official sources, check dates, and relevant admission/location caveats. Unreviewed schools remain in Browse and in grade-only results.
+- Read 32 curated program descriptions in English or Spanish, with official sources, check dates, and relevant admission/location caveats. Unreviewed schools remain in Browse and in grade-only results.
 - Save schools and compare up to three, with printing and a shareable shortlist. Shared links contain school names; they do not include checklist marks or private account data.
 - Follow the sourced 2027–28 application dates and a browser-local preparation checklist. Marks do not establish submission to LAUSD.
 - View campus locations on a map. Known off-campus programs do not link to misleading campus directions.

@@ -201,6 +201,8 @@ test("reviewed result cards prepare editable context without sending and protect
   await page.locator("#btn-next").click();
   await page.locator('.opt[data-v="science"]').click();
   await page.locator("#btn-next").click();
+  // More than five reviewed grade-9 science programs exist, so reveal the rest before finding this card.
+  await page.locator("#see-more-btn").click();
   const card = page.locator('.rcard[data-school="Science Academy STEM Magnet"]');
   await card.locator(".ask-ai-btn").click();
   await expect(page.locator("#chat-context")).toContainText(academy.name);

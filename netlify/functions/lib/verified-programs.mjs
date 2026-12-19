@@ -11,7 +11,7 @@ function deepFreeze(value) {
   return value;
 }
 
-export const DATA_REVISION = "sha256:5b46b170afb06fb2b3aba5ffe0bf530b34e9117f06efde4e16165a2f22859ad5";
+export const DATA_REVISION = "sha256:40c7a1651c56a0642904fc70c666ce7d763882371b868d336e0a60481a6334f2";
 
 export const SOURCE_INFO = deepFreeze({
   "schemaVersion": 1,
@@ -28,17 +28,17 @@ export const SOURCE_INFO = deepFreeze({
   },
   "programEvidence": {
     "source": "Official school and LAUSD program pages",
-    "checkedAt": "2026-10-21",
+    "checkedAt": "2026-12-19",
     "earliestCheckedAt": "2026-10-21",
-    "reviewedProgramCount": 11,
-    "reviewedCampusCount": 11
+    "reviewedProgramCount": 32,
+    "reviewedCampusCount": 32
   },
   "gradeScope": "campus",
   "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
   "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
   "sourceInputHashes": {
     "lausd_magnet_app/web/schools_data.js": "9a4518cc65aa5e88a2ff154894628fdaea2d4fce4e56d0d4ea979f750ac4dead",
-    "lausd_magnet_app/web/program_evidence.js": "35cca8a35e71bd499e4d440c90a876b859706fca834d7e4758827f17a0f16881",
+    "lausd_magnet_app/web/program_evidence.js": "a0ff8e12aa051db64ad55330cec11e41e975508712c47427c3e25b28d7f94edf",
     "lausd_magnet_app/web/application-data.js": "9da3f085c5505be4a1ccf08a12330ead6618ee609d08d97735e26616b3d70118"
   },
   "applicationGuidance": {
@@ -68,6 +68,45 @@ export const VERIFIED_PROGRAMS = deepFreeze([
     ],
     "sourceUrl": "https://sites.google.com/lausd.net/orthoprojects/about",
     "checkedAt": "2026-10-21"
+  },
+  {
+    "programId": "19647330122333-math-science-and-technology-magnet-academy-mstma",
+    "schoolId": "19647330122333",
+    "schoolName": "Math, Science, & Technology Magnet Academy at Roosevelt High",
+    "programName": "Math, Science, and Technology Magnet Academy (MSTMA)",
+    "description": "An interdisciplinary science, technology, engineering, and math magnet with a social-justice focus and humanities courses. The school expects students to use technology across core subjects in a college-preparatory program.",
+    "descriptionEs": "Un magnet interdisciplinario de ciencias, tecnología, ingeniería y matemáticas con un enfoque de justicia social y cursos de humanidades. La escuela espera que los estudiantes usen la tecnología en las materias básicas dentro de un programa de preparación universitaria.",
+    "lowGrade": "9",
+    "highGrade": "12",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science",
+      "tech",
+      "engineer"
+    ],
+    "sourceUrl": "https://mstma-roosevelths.lausd.org/apps/pages/index.jsp?uREC_ID=4366453&type=d&pREC_ID=2566682",
+    "checkedAt": "2026-12-19"
+  },
+  {
+    "programId": "19647330124412-sotomayor-arts-and-sciences-magnet",
+    "schoolId": "19647330124412",
+    "schoolName": "Sotomayor Arts and Sciences Magnet",
+    "programName": "Sotomayor Arts and Sciences Magnet",
+    "description": "A grades 6–12 arts and sciences magnet. The school lists electives including art, agriscience, technical theater, theatre, and music, plus Advanced Placement math and science courses.",
+    "descriptionEs": "Un magnet de artes y ciencias de 6.º a 12.º grado. La escuela enumera materias optativas como arte, ciencias agrícolas (agriscience), teatro técnico, teatro y música, además de cursos Advanced Placement de matemáticas y ciencias.",
+    "lowGrade": "6",
+    "highGrade": "12",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science",
+      "arts"
+    ],
+    "sourceUrl": "https://sotomayor.lausd.org/apps/pages/index.jsp?uREC_ID=4373692&type=d&pREC_ID=2576153",
+    "checkedAt": "2026-12-19"
   },
   {
     "programId": "19647330128710-dr-sammy-lee-medical-and-health-science-magnet",
@@ -150,6 +189,64 @@ export const VERIFIED_PROGRAMS = deepFreeze([
     "checkedAt": "2026-10-21"
   },
   {
+    "programId": "19647331931070-mid-city-s-prescott-school-of-enriched-sciences",
+    "schoolId": "19647331931070",
+    "schoolName": "Mid-City's Prescott School of Enriched Sciences",
+    "programName": "Mid-City's Prescott School of Enriched Sciences",
+    "description": "A grades 1–5 magnet built on problem-based learning in the three branches of science: life, earth, and physical. The district profile also describes systems thinking and real-world connections.",
+    "descriptionEs": "Un magnet de 1.º a 5.º grado basado en el aprendizaje por problemas en las tres ramas de la ciencia: de la vida, de la tierra y física. El perfil del distrito también describe el pensamiento sistémico y conexiones con el mundo real.",
+    "lowGrade": "1",
+    "highGrade": "5",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science"
+    ],
+    "sourceUrl": "https://explore.lausd.org/school/1350001/Mid-city-PSES-Mag",
+    "checkedAt": "2026-12-19"
+  },
+  {
+    "programId": "19647331932128-crenshaw-high-school-magnet",
+    "schoolId": "19647331932128",
+    "schoolName": "Crenshaw Science, Technology, Engineering, Math and Medicine Magnet",
+    "programName": "Crenshaw High School Magnet",
+    "description": "A full magnet school whose pathways include science and technology, sports medicine, visual and performing arts, and business. The district profile describes job shadows, internships, and job-skills preparation within each pathway.",
+    "descriptionEs": "Una escuela magnet completa cuyas especialidades incluyen ciencias y tecnología, medicina deportiva, artes visuales y escénicas, y negocios. El perfil del distrito describe observación de empleos, prácticas y preparación laboral en cada especialidad.",
+    "lowGrade": "9",
+    "highGrade": "12",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science",
+      "tech",
+      "medical",
+      "arts"
+    ],
+    "sourceUrl": "https://explore.lausd.org/school/1859601/Crenshaw-Magnets:-Science-Tech-Engineer-Math-&-Medicine",
+    "checkedAt": "2026-12-19"
+  },
+  {
+    "programId": "19647331933001-king-drew-medicine-and-science-careers-program",
+    "schoolId": "19647331933001",
+    "schoolName": "King/Drew Medical Magnet High",
+    "programName": "King/Drew Medicine and Science Careers Program",
+    "description": "The Medicine and Science Careers Program is the center of the school’s college-preparatory curriculum. The district profile describes experience-based learning in hospitals, clinics, research laboratories, and university facilities.",
+    "descriptionEs": "El Medicine and Science Careers Program es el centro del plan de estudios de preparación universitaria de la escuela. El perfil del distrito describe aprendizaje práctico en hospitales, clínicas, laboratorios de investigación e instalaciones universitarias.",
+    "lowGrade": "9",
+    "highGrade": "12",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science",
+      "medical"
+    ],
+    "sourceUrl": "https://explore.lausd.org/school/1872701/King-Drew-Senior-High-Medicine-and-Science-Magnet",
+    "checkedAt": "2026-12-19"
+  },
+  {
     "programId": "19647331936350-north-hollywood-biological-sciences-zoo-magnet",
     "schoolId": "19647331936350",
     "schoolName": "North Hollywood Senior High",
@@ -213,6 +310,25 @@ export const VERIFIED_PROGRAMS = deepFreeze([
     "checkedAt": "2026-10-21"
   },
   {
+    "programId": "19647331939479-wesm-health-sports-medicine-magnet",
+    "schoolId": "19647331939479",
+    "schoolName": "WESM Health/Sports Medicine",
+    "programName": "WESM Health & Sports Medicine Magnet",
+    "description": "A curriculum that connects athletics to biological principles, with health-career exploration events. This is one of three magnets on the Westchester campus; the other two are not covered by this record.",
+    "descriptionEs": "Un plan de estudios que conecta el deporte con principios biológicos, con actividades para explorar carreras de salud. Es uno de los tres magnets del plantel de Westchester; los otros dos no están incluidos en esta ficha.",
+    "lowGrade": "9",
+    "highGrade": "12",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science",
+      "medical"
+    ],
+    "sourceUrl": "https://westchesterhs.lausd.org/apps/pages/index.jsp?uREC_ID=4287062&type=d&pREC_ID=2525284",
+    "checkedAt": "2026-12-19"
+  },
+  {
     "programId": "19647331995448-francisco-bravo-medical-magnet",
     "schoolId": "19647331995448",
     "schoolName": "Francisco Bravo Medical Magnet High",
@@ -233,6 +349,122 @@ export const VERIFIED_PROGRAMS = deepFreeze([
     "eligibilityNoteEs": "La escuela indica que no exige una evaluación académica para ingresar; los estudiantes deben vivir dentro de los límites de LAUSD y presentar su solicitud mediante Choices. El ingreso sigue sujeto al proceso de selección y a la disponibilidad de plazas."
   },
   {
+    "programId": "19647336016083-brentwood-science-magnet",
+    "schoolId": "19647336016083",
+    "schoolName": "Brentwood Science",
+    "programName": "Brentwood Science Magnet",
+    "description": "Two full-time science teachers lead hands-on lab classes in earth, physical, life, and computer science, including robotics, for every K–5 student.",
+    "descriptionEs": "Dos maestros de ciencias de tiempo completo dirigen clases prácticas de laboratorio en ciencias de la tierra, físicas, de la vida e informática, incluida la robótica, para todos los estudiantes de kínder a 5.º grado.",
+    "lowGrade": "K",
+    "highGrade": "5",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science",
+      "tech"
+    ],
+    "sourceUrl": "https://brentwoodsm.lausd.org/apps/pages/index.jsp?uREC_ID=3773904&type=d&pREC_ID=2445073",
+    "checkedAt": "2026-12-19"
+  },
+  {
+    "programId": "19647336016372-carthay-environmental-studies-magnet",
+    "schoolId": "19647336016372",
+    "schoolName": "Carthay Elementary Of Environmental Studies Magnet",
+    "programName": "Carthay Environmental Studies Magnet",
+    "description": "An environmental studies magnet that combines the sciences and humanities through project-based learning. The school describes a Garden Science program.",
+    "descriptionEs": "Un magnet de estudios ambientales que combina las ciencias y las humanidades mediante el aprendizaje basado en proyectos. La escuela describe un programa de ciencias en el huerto (Garden Science).",
+    "lowGrade": "K",
+    "highGrade": "5",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science"
+    ],
+    "sourceUrl": "https://carthayes.lausd.org/apps/pages/index.jsp?uREC_ID=3801497&type=d&pREC_ID=2460919",
+    "checkedAt": "2026-12-19"
+  },
+  {
+    "programId": "19647336016513-clifford-street-math-technology-magnet",
+    "schoolId": "19647336016513",
+    "schoolName": "Clifford Street Elementary Math & Technology Magnet",
+    "programName": "Clifford Street Math & Technology Magnet",
+    "description": "Computer science and makerspace classes use design thinking. Students build prototypes, work in Minecraft Education, and make cardboard engineering projects with 3-D printed parts.",
+    "descriptionEs": "Las clases de informática y del espacio maker usan el pensamiento de diseño. Los estudiantes construyen prototipos, trabajan en Minecraft Education y crean proyectos de ingeniería con cartón y piezas impresas en 3D.",
+    "lowGrade": "K",
+    "highGrade": "5",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "tech",
+      "engineer"
+    ],
+    "sourceUrl": "https://cliffordstes.lausd.org/apps/pages/index.jsp?uREC_ID=3815920&type=d",
+    "checkedAt": "2026-12-19"
+  },
+  {
+    "programId": "19647336017230-garvanza-technology-and-leadership-magnet",
+    "schoolId": "19647336017230",
+    "schoolName": "Garvanza Elementary School Technology and Leadership Magnet",
+    "programName": "Garvanza Technology and Leadership Magnet",
+    "description": "An LAUSD Instructional Technology Initiative practitioner school that integrates technology into learning and has a hands-on Innovation Lab. It is also a Leader in Me school.",
+    "descriptionEs": "Una escuela modelo (practitioner school) de la Iniciativa de Tecnología Educativa de LAUSD que integra la tecnología en el aprendizaje y tiene un Innovation Lab práctico. También es una escuela Leader in Me.",
+    "lowGrade": "K",
+    "highGrade": "5",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "tech"
+    ],
+    "sourceUrl": "https://garvanzaes.lausd.org/apps/pages/index.jsp?uREC_ID=3801738&type=d&pREC_ID=2461507",
+    "checkedAt": "2026-12-19"
+  },
+  {
+    "programId": "19647336017271-glassell-park-steam-magnet",
+    "schoolId": "19647336017271",
+    "schoolName": "Glassell Park ES Science, Technology, Engineering, Arts and Math Magnet",
+    "programName": "Glassell Park STEAM Magnet",
+    "description": "The school’s mission describes real-world learning in science, technology, engineering, the arts, and math. Its vision emphasizes environmental literacy and sustainability.",
+    "descriptionEs": "La misión de la escuela describe aprendizaje con experiencias reales en ciencias, tecnología, ingeniería, artes y matemáticas. Su visión destaca la educación ambiental y la sostenibilidad.",
+    "lowGrade": "K",
+    "highGrade": "5",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science",
+      "tech",
+      "engineer",
+      "arts"
+    ],
+    "sourceUrl": "https://glassellparkes.lausd.org/apps/pages/index.jsp?uREC_ID=4371328&type=d&pREC_ID=2573537",
+    "checkedAt": "2026-12-19"
+  },
+  {
+    "programId": "19647336017503-haskell-steam-magnet",
+    "schoolId": "19647336017503",
+    "schoolName": "Haskell Elementary Science Technology Engineering Arts And Mathematics (STEAM) Magnet",
+    "programName": "Haskell STEAM Magnet",
+    "description": "A self-contained K–5 STEAM magnet. The school describes regular music, art, engineering, and computer science classes, with students applying science and math to real-world problems.",
+    "descriptionEs": "Un magnet STEAM independiente de kínder a 5.º grado. La escuela describe clases regulares de música, arte, ingeniería e informática, en las que los estudiantes aplican las ciencias y las matemáticas a problemas reales.",
+    "lowGrade": "K",
+    "highGrade": "5",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science",
+      "tech",
+      "engineer",
+      "arts"
+    ],
+    "sourceUrl": "https://haskelles.lausd.org/apps/pages/index.jsp?uREC_ID=3797827&type=d&pREC_ID=2725860",
+    "checkedAt": "2026-12-19"
+  },
+  {
     "programId": "19647336017933-lomita-steam-magnet",
     "schoolId": "19647336017933",
     "schoolName": "Lomita Math/Science/Technology Magnet",
@@ -249,6 +481,185 @@ export const VERIFIED_PROGRAMS = deepFreeze([
     ],
     "sourceUrl": "https://lomitaes.lausd.org/apps/pages/index.jsp?uREC_ID=4239209&type=d&pREC_ID=2514817",
     "checkedAt": "2026-10-21"
+  },
+  {
+    "programId": "19647336017974-los-feliz-stemm-magnet",
+    "schoolId": "19647336017974",
+    "schoolName": "Los Feliz Science/Tech/Engineer/Math/Medicine Magnet",
+    "programName": "Los Feliz STEMM Magnet",
+    "description": "The school describes two full-size science labs, one for younger grades and one for upper grades, where students do hands-on experiments.",
+    "descriptionEs": "La escuela describe dos laboratorios de ciencias de tamaño completo, uno para los grados menores y otro para los mayores, donde los estudiantes hacen experimentos prácticos.",
+    "lowGrade": "K",
+    "highGrade": "5",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science"
+    ],
+    "sourceUrl": "https://losfelizes.lausd.org/apps/pages/index.jsp?uREC_ID=3798220&type=d&pREC_ID=2457760",
+    "checkedAt": "2026-12-19"
+  },
+  {
+    "programId": "19647336019046-san-pascual-steam-magnet",
+    "schoolId": "19647336019046",
+    "schoolName": "San Pascual Elementary Science Technology Engineering Arts And Mathematics (STEAM) Magnet",
+    "programName": "San Pascual STEAM Magnet",
+    "description": "STEAM projects tie together science, technology, engineering, art and design, and math. The school describes a Design Lab for engineering and design and a Robotics Room for computer science with physical computing devices.",
+    "descriptionEs": "Los proyectos STEAM unen las ciencias, la tecnología, la ingeniería, el arte y el diseño, y las matemáticas. La escuela describe un Design Lab para ingeniería y diseño y un Robotics Room para informática con dispositivos de computación física.",
+    "lowGrade": "K",
+    "highGrade": "5",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science",
+      "tech",
+      "engineer",
+      "arts"
+    ],
+    "sourceUrl": "https://sanpascuales.lausd.org/apps/pages/index.jsp?uREC_ID=3812700&type=d&pREC_ID=2512460",
+    "checkedAt": "2026-12-19"
+  },
+  {
+    "programId": "19647336019343-stonehurst-steam-magnet",
+    "schoolId": "19647336019343",
+    "schoolName": "Stonehurst Avenue Elementary School Science, Technology, Engineering, Arts and Math Magnet",
+    "programName": "Stonehurst STEAM Magnet",
+    "description": "The school describes integrating science, technology, engineering, arts, and math into hands-on, real-world learning. It is also a Leader in Me school.",
+    "descriptionEs": "La escuela describe la integración de las ciencias, la tecnología, la ingeniería, las artes y las matemáticas en un aprendizaje práctico y conectado con el mundo real. También es una escuela Leader in Me.",
+    "lowGrade": "K",
+    "highGrade": "5",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science",
+      "tech",
+      "engineer",
+      "arts"
+    ],
+    "sourceUrl": "https://stonehurstes.lausd.org/apps/spotlightmessages/18804",
+    "checkedAt": "2026-12-19",
+    "eligibilityNote": "The school says its STEAM magnet serves first through fifth grade, although the campus also has kindergarten.",
+    "eligibilityNoteEs": "La escuela indica que su magnet STEAM atiende de 1.º a 5.º grado, aunque el plantel también tiene kínder.",
+    "eligibilitySourceUrl": "https://stonehurstes.lausd.org/apps/pages/index.jsp?uREC_ID=3813251&type=d&pREC_ID=2466564"
+  },
+  {
+    "programId": "19647336019798-vintage-math-science-technology-magnet",
+    "schoolId": "19647336019798",
+    "schoolName": "Vintage Math/Science/Technology Magnet",
+    "programName": "Vintage Math/Science/Technology Magnet",
+    "description": "A dedicated K–5 magnet that integrates science, technology, engineering, and math throughout the school day. Students use inquiry and project-based learning to investigate questions and design solutions.",
+    "descriptionEs": "Un magnet dedicado de kínder a 5.º grado que integra las ciencias, la tecnología, la ingeniería y las matemáticas a lo largo del día escolar. Los estudiantes usan la indagación y el aprendizaje basado en proyectos para investigar preguntas y diseñar soluciones.",
+    "lowGrade": "K",
+    "highGrade": "5",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science",
+      "tech",
+      "engineer"
+    ],
+    "sourceUrl": "https://vintagees.lausd.org/apps/pages/index.jsp?uREC_ID=4359013&type=d&pREC_ID=2557400",
+    "checkedAt": "2026-12-19"
+  },
+  {
+    "programId": "19647336019905-western-avenue-t-e-c-h-magnet",
+    "schoolId": "19647336019905",
+    "schoolName": "Western Avenue Technology Magnet",
+    "programName": "Western Avenue T.E.C.H. Magnet",
+    "description": "The school lists a K–5 coding curriculum, a makerspace and STEM lab, digital literacy, and a one-to-one Chromebook or iPad program.",
+    "descriptionEs": "La escuela menciona un plan de estudios de programación de kínder a 5.º grado, un espacio maker y laboratorio STEM, alfabetización digital y un Chromebook o iPad para cada estudiante.",
+    "lowGrade": "K",
+    "highGrade": "8",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "tech"
+    ],
+    "sourceUrl": "https://westerntechmagnet.lausd.org/",
+    "checkedAt": "2026-12-19"
+  },
+  {
+    "programId": "19647336019996-windsor-hills-math-science-aerospace-magnet",
+    "schoolId": "19647336019996",
+    "schoolName": "Windsor Hills Math Science",
+    "programName": "Windsor Hills Math/Science/Aerospace Magnet",
+    "description": "A math, science, and aerospace magnet with hands-on lessons. The school describes a STEM maker space where students design, test, and improve their builds, and a Black Wings Museum on Black aviators with flight simulators and a wind tunnel.",
+    "descriptionEs": "Un magnet de matemáticas, ciencias y aeroespacial con clases prácticas. La escuela describe un espacio maker STEM donde los estudiantes diseñan, prueban y mejoran sus construcciones, y un Black Wings Museum sobre aviadores afroamericanos con simuladores de vuelo y un túnel de viento.",
+    "lowGrade": "K",
+    "highGrade": "5",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science",
+      "engineer"
+    ],
+    "sourceUrl": "https://windsormagnet.lausd.org/apps/pages/index.jsp?uREC_ID=3813927&type=d&pREC_ID=2467849",
+    "checkedAt": "2026-12-19"
+  },
+  {
+    "programId": "19647336057897-luther-burbank-arts-tech-community-magnet",
+    "schoolId": "19647336057897",
+    "schoolName": "Luther Burbank Middle School Science, Technology, Engineering, Arts and Math Magnet",
+    "programName": "Luther Burbank Arts/Tech/Community Magnet",
+    "description": "The school now calls this program its Arts/Tech/Community Magnet. It describes themed advisory classes and electives including theater, rock band, visual arts, languages, and a makerspace.",
+    "descriptionEs": "La escuela ahora llama a este programa Arts/Tech/Community Magnet. Describe clases de orientación (advisory) con temas y materias optativas como teatro, banda de rock, artes visuales, idiomas y un espacio maker.",
+    "lowGrade": "6",
+    "highGrade": "8",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "arts"
+    ],
+    "sourceUrl": "https://burbankms.lausd.org/apps/pages/index.jsp?uREC_ID=4480438&type=d&pREC_ID=2711578",
+    "checkedAt": "2026-12-19"
+  },
+  {
+    "programId": "19647336058077-irving-steam-magnet",
+    "schoolId": "19647336058077",
+    "schoolName": "Washington Irving Middle School Math, Music and Engineering Magnet",
+    "programName": "Irving STEAM Magnet",
+    "description": "The school’s mission describes a STEAM curriculum in which design thinking, technology integration, and project-based learning connect the arts and sciences.",
+    "descriptionEs": "La misión de la escuela describe un plan de estudios STEAM en el que el pensamiento de diseño, la integración de la tecnología y el aprendizaje basado en proyectos conectan las artes y las ciencias.",
+    "lowGrade": "6",
+    "highGrade": "8",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science",
+      "tech",
+      "engineer",
+      "arts"
+    ],
+    "sourceUrl": "https://irvingmag.lausd.org/apps/pages/index.jsp?uREC_ID=3816895&type=d&pREC_ID=2468918",
+    "checkedAt": "2026-12-19"
+  },
+  {
+    "programId": "19647336058374-wilmington-middle-school-steam-magnet",
+    "schoolId": "19647336058374",
+    "schoolName": "Wilmington Middle Science, Technology, Engineering, Arts, Mathematics (STEAM) Magnet",
+    "programName": "Wilmington Middle School STEAM Magnet",
+    "description": "The school lists STEAM electives recently or currently offered, including robotics, digital arts, science explorations, marine science, forensics, environmental studies, band, art, and photography. Elective offerings can change.",
+    "descriptionEs": "La escuela enumera materias optativas STEAM ofrecidas recientemente o en la actualidad, como robótica, artes digitales, exploraciones científicas, ciencias marinas, ciencias forenses, estudios ambientales, banda, arte y fotografía. La oferta de materias optativas puede cambiar.",
+    "lowGrade": "6",
+    "highGrade": "8",
+    "gradeScope": "campus",
+    "gradeNote": "This is the campus grade range. Confirm the program’s entry grades and available places with the school.",
+    "gradeNoteEs": "Este es el rango de grados del campus. Confirme con la escuela los grados de ingreso y las plazas disponibles del programa.",
+    "interests": [
+      "science",
+      "tech",
+      "arts"
+    ],
+    "sourceUrl": "https://wilmingtonms.lausd.org/apps/pages/index.jsp?uREC_ID=4179695&type=d",
+    "checkedAt": "2026-12-19"
   },
   {
     "programId": "19647336058382-wright-engineering-and-design-steam-magnet",

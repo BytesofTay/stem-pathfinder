@@ -18,7 +18,7 @@ test('tracked server catalog exactly matches deterministic reviewed-program gene
   const first = buildCatalog(input);
   const second = buildCatalog({ ...clone(input), schools: [...input.schools].reverse(), evidence: [...input.evidence].reverse() });
   assert.deepEqual(first, second);
-  assert.equal(first.programs.length, 11);
+  assert.equal(first.programs.length, 32);
   assert.match(first.dataRevision, /^sha256:[a-f0-9]{64}$/u);
   assert.equal(fs.readFileSync(path.join(ROOT_DIR, OUTPUT_PATH), 'utf8'), renderModule(first));
   const command = spawnSync(process.execPath, [path.join(ROOT_DIR, 'scripts/build-chat-data.cjs'), '--check'], { encoding: 'utf8' });
@@ -30,7 +30,7 @@ test('server exports contain only reviewed records and explicitly label campus g
   const input = sources();
   const byId = new Map(input.schools.map(school => [school.id, school]));
   assert.equal(catalog.VERIFIED_PROGRAMS.length, input.evidence.length);
-  assert.equal(catalog.SOURCE_INFO.programEvidence.reviewedProgramCount, 11);
+  assert.equal(catalog.SOURCE_INFO.programEvidence.reviewedProgramCount, 32);
   assert.equal(catalog.SOURCE_INFO.campusDirectory.checkedAt, '2026-10-21');
   assert.equal(catalog.SOURCE_INFO.gradeScope, 'campus');
   for (const program of catalog.VERIFIED_PROGRAMS) {
@@ -115,10 +115,11 @@ test('invalid dates, unsafe text, and untranslated or missing caveats fail gener
 
 test('multiple programs may share a campus but slug collisions cannot share an ID', () => {
   const input = sources();
+  const reviewedCount = input.evidence.length;
   input.evidence.push({ ...clone(input.evidence[0]), programName: 'Additional Reviewed Program' });
   const catalog = buildCatalog(input);
-  assert.equal(catalog.programs.length, 12);
-  assert.equal(new Set(catalog.programs.map(program => program.programId)).size, 12);
+  assert.equal(catalog.programs.length, reviewedCount + 1);
+  assert.equal(new Set(catalog.programs.map(program => program.programId)).size, reviewedCount + 1);
   input.evidence.push({ ...clone(input.evidence[0]), programName: 'Additional/Reviewed Program' });
   assert.throws(() => buildCatalog(input), /Duplicate program ID/u);
 });
