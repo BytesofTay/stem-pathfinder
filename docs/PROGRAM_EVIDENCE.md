@@ -1,8 +1,8 @@
 # Program evidence seed
 
-Checked on October 21, 2026. This file documents the manually reviewed program records in `lausd_magnet_app/web/program_evidence.js`.
+The first 11 records were checked on October 21, 2026; 21 more were added on December 19, 2026. This file documents the manually reviewed program records in `lausd_magnet_app/web/program_evidence.js`.
 
-This is a starter collection of 11 program records, not a complete LAUSD magnet program catalog. Campus records from CDE and program facts answer different questions. CDE supplies a campus identifier, name, address, and grade span; an official school or LAUSD program page supplies the program focus. A campus can host several programs, each with different application choices. The campus directory’s grade span is not a guarantee that every program accepts every grade.
+This is a collection of 32 program records (32 of the 180 magnet campuses), not a complete LAUSD magnet program catalog. Campus records from CDE and program facts answer different questions. CDE supplies a campus identifier, name, address, and grade span; an official school or LAUSD program page supplies the program focus. A campus can host several programs, each with different application choices. The campus directory’s grade span is not a guarantee that every program accepts every grade.
 
 ## Data contract
 
@@ -24,7 +24,7 @@ Read the source before adding or changing a tag. A word in a campus name, ordina
 
 ## Reviewed records
 
-All sources below are operated by the school or LAUSD. Descriptions are paraphrases. Tags describe the particular documented program and do not rank schools.
+All sources below are operated by the school or LAUSD. Records checked on December 19, 2026 are in the second table. Descriptions are paraphrases. Tags describe the particular documented program and do not rank schools.
 
 | CDE CDS code / campus | Program and supported interests | Evidence reviewed and limits |
 | --- | --- | --- |
@@ -39,6 +39,40 @@ All sources below are operated by the school or LAUSD. Descriptions are paraphra
 | `19647331939305` / George Washington Preparatory High | STEAM Magnet; science, technology, engineering, arts | The [STEAM Magnet program description](https://washingtonprephs.lausd.org/apps/pages/index.jsp?uREC_ID=3755455&type=d&pREC_ID=2437110) explicitly names all four interests and says the magnet center shares the comprehensive high school’s campus and extracurricular activities. Community-college study is described as an opportunity, not guaranteed enrollment or credit. |
 | `19647336017933` / Lomita Math/Science/Technology Magnet | Lomita STEAM Magnet; technology | [Magnet Information](https://lomitaes.lausd.org/apps/pages/index.jsp?uREC_ID=4239209&type=d&pREC_ID=2514817) specifically describes digital citizenship, project-based learning, and a one-to-one device program. Only technology is tagged. The campus/program name alone is insufficient to add science, engineering, or arts without more specific current evidence. |
 | `19647330106997` / Orthopaedic Hospital | Orthopaedic Hospital Medical Magnet; science, medical | [Ortho High — About](https://sites.google.com/lausd.net/orthoprojects/about) describes biotechnology/public-health pathways, medical-themed projects, volunteer and internship opportunities, and Trade-Tech courses. This LAUSD Google Site is reached through the official [school home page](https://www.orthovipers.org/) → Linked Learning, CTE, and Project Based Learning. Availability is not guaranteed for each student. |
+
+### Added December 19, 2026
+
+These records were drafted from pages read on December 19, 2026. Where a school's own site is not on `lausd.org`, the record cites the district's [School Explorer](https://explore.lausd.org/) profile instead, so every source stays on an official LAUSD domain. Several records rest on a mission or overview statement rather than a course list; the limits column says so.
+
+| CDE CDS code / campus | Program and supported interests | Evidence reviewed and limits |
+| --- | --- | --- |
+| `19647336017503` / Haskell Elementary STEAM Magnet | Haskell STEAM Magnet; science, technology, engineering, arts | [About us](https://haskelles.lausd.org/apps/pages/index.jsp?uREC_ID=3797827&type=d&pREC_ID=2725860) describes a self-contained K–5 STEAM magnet with regular music, art, engineering, and computer science classes. |
+| `19647336016083` / Brentwood Science | Brentwood Science Magnet; science, technology | [Special Programs](https://brentwoodsm.lausd.org/apps/pages/index.jsp?uREC_ID=3773904&type=d&pREC_ID=2445073) describes two full-time science teachers and hands-on labs in earth, physical, life, and computer science (robotics) for every K–5 student. The GATE and orchestra programs on the same page are not tagged. |
+| `19647336016372` / Carthay Elementary Of Environmental Studies Magnet | Carthay Environmental Studies Magnet; science | [About](https://carthayes.lausd.org/apps/pages/index.jsp?uREC_ID=3801497&type=d&pREC_ID=2460919) describes environmental studies combining the sciences and humanities, and a Garden Science program. The school site moved from carthaycenteres.lausd.org to carthayes.lausd.org. |
+| `19647336016513` / Clifford Street Elementary Math & Technology Magnet | Clifford Street Math & Technology Magnet; technology, engineering | The [computer science / makerspace page](https://cliffordstes.lausd.org/apps/pages/index.jsp?uREC_ID=3815920&type=d) describes design thinking, prototypes, Minecraft Education, and cardboard engineering with 3-D printed parts. |
+| `19647331932128` / Crenshaw STEMM Magnet | Crenshaw High School Magnet; science, technology, medical, arts | The district [School Explorer profile](https://explore.lausd.org/school/1859601/Crenshaw-Magnets:-Science-Tech-Engineer-Math-&-Medicine) describes a full magnet whose pathways include science and technology, sports medicine, visual and performing arts, and business. The school's own site (crenshawhs.org) is not on an LAUSD domain and is not cited. Engineering is not tagged because the district profile does not describe it. |
+| `19647336017230` / Garvanza Technology and Leadership Magnet | Garvanza Technology and Leadership Magnet; technology | [Technology and Leadership Magnet](https://garvanzaes.lausd.org/apps/pages/index.jsp?uREC_ID=3801738&type=d&pREC_ID=2461507) describes an Instructional Technology Initiative practitioner school with technology integration and an Innovation Lab. Devices alone would not earn the tag; the Innovation Lab and ITI status do. |
+| `19647336017271` / Glassell Park STEAM Magnet | Glassell Park STEAM Magnet; science, technology, engineering, arts | [Mission](https://glassellparkes.lausd.org/apps/pages/index.jsp?uREC_ID=4371328&type=d&pREC_ID=2573537) names all five STEAM areas and an environmental-literacy vision. Mission statement only; no course list was found. |
+| `19647331933001` / King/Drew Medical Magnet High | King/Drew Medicine and Science Careers Program; science, medical | The district [School Explorer profile](https://explore.lausd.org/school/1872701/King-Drew-Senior-High-Medicine-and-Science-Magnet) describes the Medicine and Science Careers Program and experience-based learning in hospitals, clinics, research labs, and university facilities. The school's own site (kingdrew.net) is not cited. |
+| `19647336017974` / Los Feliz STEMM Magnet | Los Feliz STEMM Magnet; science | [Science lab page](https://losfelizes.lausd.org/apps/pages/index.jsp?uREC_ID=3798220&type=d&pREC_ID=2457760) describes two full-size science labs and hands-on experiments. A coding page exists but describes a 2021 Hour of Code, so technology is not tagged. No medicine evidence was found despite the campus name. |
+| `19647336057897` / Luther Burbank Middle School STEAM Magnet | Luther Burbank Arts/Tech/Community Magnet; arts | [Arts/Tech/Community Magnet](https://burbankms.lausd.org/apps/pages/index.jsp?uREC_ID=4480438&type=d&pREC_ID=2711578) is the school's current name for the program. Electives are mostly arts; one makerspace elective does not earn a technology tag. The campus's separate Police Academy magnet is not covered. |
+| `19647330122333` / Math, Science, & Technology Magnet Academy at Roosevelt High | MSTMA; science, technology, engineering | [Mission & Vision](https://mstma-roosevelths.lausd.org/apps/pages/index.jsp?uREC_ID=4366453&type=d&pREC_ID=2566682) describes an interdisciplinary STEM magnet with humanities courses and technology use across core subjects. Mission statement only. |
+| `19647331931070` / Mid-City's Prescott School of Enriched Sciences | Mid-City's Prescott; science | The district [School Explorer profile](https://explore.lausd.org/school/1350001/Mid-city-PSES-Mag) describes problem-based learning in life, earth, and physical science for grades 1–5. The school's own site (mcpmagnetschool.org) is not cited. |
+| `19647336019046` / San Pascual STEAM Magnet | San Pascual STEAM Magnet; science, technology, engineering, arts | [STEAM Magnet Program](https://sanpascuales.lausd.org/apps/pages/index.jsp?uREC_ID=3812700&type=d&pREC_ID=2512460) describes integrated STEAM projects, a Design Lab for engineering and design, and a Robotics Room for computer science. |
+| `19647330124412` / Sotomayor Arts and Sciences Magnet | Sotomayor Arts and Sciences Magnet; science, arts | [Our School](https://sotomayor.lausd.org/apps/pages/index.jsp?uREC_ID=4373692&type=d&pREC_ID=2576153) lists art, agriscience, technical theater, theatre, and music electives and AP math and science. The [CTE Agriscience page](https://sotomayor.lausd.org/apps/pages/index.jsp?uREC_ID=4373727&type=d&pREC_ID=2576189) describes a student-run 1.75-acre farm. |
+| `19647336019343` / Stonehurst STEAM Magnet | Stonehurst STEAM Magnet; science, technology, engineering, arts | [About Us](https://stonehurstes.lausd.org/apps/spotlightmessages/18804) describes integrated, hands-on STEAM learning. General statement only. [Stonehurst Elementary](https://stonehurstes.lausd.org/apps/pages/index.jsp?uREC_ID=3813251&type=d&pREC_ID=2466564) says the magnet serves grades 1–5, which the record states as an eligibility note. |
+| `19647336019798` / Vintage Math/Science/Technology Magnet | Vintage Math/Science/Technology Magnet; science, technology, engineering | [STEM Focus](https://vintagees.lausd.org/apps/pages/index.jsp?uREC_ID=4359013&type=d&pREC_ID=2557400) describes a K–5 program integrating all four STEM areas through inquiry and project-based learning. |
+| `19647336058077` / Washington Irving Middle School Math, Music and Engineering Magnet | Irving STEAM Magnet; science, technology, engineering, arts | [Vision and Mission](https://irvingmag.lausd.org/apps/pages/index.jsp?uREC_ID=3816895&type=d&pREC_ID=2468918) describes a STEAM curriculum with design thinking, technology integration, and project-based learning. Mission statement only. |
+| `19647331939479` / WESM Health/Sports Medicine | WESM Health & Sports Medicine Magnet; science, medical | [Health & Sports Medicine Magnet](https://westchesterhs.lausd.org/apps/pages/index.jsp?uREC_ID=4287062&type=d&pREC_ID=2525284) describes a curriculum connecting athletics to biology and health-career events. The other two Westchester magnets are not covered. |
+| `19647336019905` / Western Avenue Technology Magnet | Western Avenue T.E.C.H. Magnet; technology | The [school home page](https://westerntechmagnet.lausd.org/) lists a K–5 coding curriculum, a makerspace and STEM lab, and digital literacy. The directory's old site (westernavees.lausd.org) shows "Not Available." Homepage list only. |
+| `19647336058374` / Wilmington Middle School STEAM Magnet | Wilmington Middle School STEAM Magnet; science, technology, arts | [STEAM Electives](https://wilmingtonms.lausd.org/apps/pages/index.jsp?uREC_ID=4179695&type=d) lists robotics, digital arts, science explorations, marine science, forensics, and arts electives "recently offered or currently being offered." Electives can change. |
+| `19647336019996` / Windsor Hills Math Science | Windsor Hills Math/Science/Aerospace Magnet; science, engineering | [Our School Upon the Hill](https://windsormagnet.lausd.org/apps/pages/index.jsp?uREC_ID=3813927&type=d&pREC_ID=2467849) describes a STEM maker space for designing and testing builds, and a Black Wings Museum with flight simulators and a wind tunnel. Robotics appears only in an activities list, so technology is not tagged. |
+
+### Checked December 19, 2026 and not added
+
+- `19647330125096` / Academy for Enriched Sciences: only a generic mission statement was found; no program page.
+- `19647331932896` / Arroyo Seco Museum Science: the program is museum studies (museum roles, California history, Autry partnership), not laboratory science, so no interest tag fits.
+- `19647331932987` / John H. Francis Polytechnic: the Math, Science and Technology Magnet is described only on polyhigh.org, which is not an LAUSD domain, and the district School Explorer profile lists no magnet program for the campus.
 
 ## Known scope gaps
 
@@ -98,7 +132,7 @@ for (const program of programs) {
     assert.equal(typeof program[field], 'string');
     assert(program[field].trim().length > 0);
   }
-  assert.equal(program.checkedAt, '2026-10-21');
+  assert(['2026-10-21', '2026-12-19'].includes(program.checkedAt), program.checkedAt);
   officialProgramUrl(program.sourceUrl);
   if (program.eligibilitySourceUrl) officialProgramUrl(program.eligibilitySourceUrl);
   assert.equal(Boolean(program.eligibilityNote), Boolean(program.eligibilityNoteEs));
@@ -113,7 +147,7 @@ for (const program of programs) {
     }
   }
 }
-assert.equal(programs.length, 11);
+assert.equal(programs.length, 32);
 const zoo = programs.find(program => program.schoolId === '19647331936350');
 assert.equal(zoo.offCampus, true);
 console.log(`${programs.length} program records: campus IDs, bilingual text, official URLs, dates, and location caveats passed.`);

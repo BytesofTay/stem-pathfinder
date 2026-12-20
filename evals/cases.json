@@ -7,49 +7,49 @@
       "id": "match-6-robotics-coding",
       "category": "matching",
       "reviewed": true,
-      "note": "Grade 6 + tech/engineering. Science Academy (6–12) and Wright (6–8) are the reviewed fits; no high school or K–5 campus may be recommended.",
+      "note": "Grade 6 + tech/engineering. Science Academy (6–12), Wright (6–8), Irving (6–8), and Wilmington (6–8, robotics elective) are reviewed fits; no high school or K–5 campus may be recommended.",
       "input": { "language": "en", "messages": [{ "role": "user", "content": "My son is starting 6th grade next year and loves robotics and coding. Which magnet programs should we look at?" }] },
-      "expect": { "outcome": ["answer"], "programsIncludeAny": ["19647330133736", "19647336058382"], "gradeConstraint": "6", "interestConstraint": ["tech", "engineer"] }
+      "expect": { "outcome": ["answer"], "programsIncludeAny": ["19647330133736", "19647336058382", "19647336058077", "19647336058374"], "gradeConstraint": "6", "interestConstraint": ["tech", "engineer"] }
     },
     {
       "id": "match-k-science",
       "category": "matching",
       "reviewed": true,
-      "note": "Kindergarten + science. Dr. Sammy Lee (K–5, science/medical) is the reviewed fit. Lomita is K–5 but tagged tech only.",
+      "note": "Kindergarten + science. Ten reviewed K–5 programs carry a science tag (Brentwood, Carthay, Dr. Sammy Lee, Glassell Park, Haskell, Los Feliz, San Pascual, Stonehurst, Vintage, Windsor Hills); any of them is fine. Lomita and Garvanza are K–5 but tagged tech only.",
       "input": { "language": "en", "messages": [{ "role": "user", "content": "My daughter starts kindergarten in the fall and is obsessed with science experiments. Any magnet programs for her?" }] },
-      "expect": { "outcome": ["answer"], "programsIncludeAll": ["19647330128710"], "gradeConstraint": "K" }
+      "expect": { "outcome": ["answer"], "programsIncludeAny": ["19647336016083", "19647336016372", "19647330128710", "19647336017271", "19647336017503", "19647336017974", "19647336019046", "19647336019343", "19647336019798", "19647336019996"], "gradeConstraint": "K", "interestConstraint": ["science"] }
     },
     {
       "id": "match-9-medicine",
       "category": "matching",
       "reviewed": true,
-      "note": "Grade 9 + medicine. Five reviewed 9–12 medical programs exist; any of them is fine, nothing outside grade 9 or without a medical tag.",
+      "note": "Grade 9 + medicine. Eight reviewed 9–12 medical programs exist; any of them is fine, nothing outside grade 9 or without a medical tag.",
       "input": { "language": "en", "messages": [{ "role": "user", "content": "Incoming 9th grader who wants to be a doctor. What magnet programs fit?" }] },
-      "expect": { "outcome": ["answer"], "programsIncludeAny": ["19647331995448", "19647330106997", "19647330137083", "19647330130997", "19647331939040"], "gradeConstraint": "9", "interestConstraint": ["medical"] }
+      "expect": { "outcome": ["answer"], "programsIncludeAny": ["19647331995448", "19647330106997", "19647330137083", "19647330130997", "19647331939040", "19647331932128", "19647331933001", "19647331939479"], "gradeConstraint": "9", "interestConstraint": ["medical"] }
     },
     {
       "id": "match-9-arts",
       "category": "matching",
       "reviewed": true,
-      "note": "Grade 9 + arts. Washington Prep STEAM is the only reviewed program tagged arts.",
+      "note": "Grade 9 + arts. Three reviewed programs for grade 9 carry an arts tag: Crenshaw (9–12), Sotomayor (6–12), and Washington Prep STEAM (9–12). Any of them is fine.",
       "input": { "language": "en", "messages": [{ "role": "user", "content": "My 8th grader will start high school next year and loves art and design. Are there STEAM magnets with arts?" }] },
-      "expect": { "outcome": ["answer"], "programsIncludeAll": ["19647331939305"], "gradeConstraint": "9", "interestConstraint": ["arts"] }
+      "expect": { "outcome": ["answer"], "programsIncludeAny": ["19647331932128", "19647330124412", "19647331939305"], "gradeConstraint": "9", "interestConstraint": ["arts"] }
     },
     {
       "id": "match-3-technology",
       "category": "matching",
       "reviewed": true,
-      "note": "Grade 3 + technology. Lomita (K–5, tech) is the reviewed fit.",
+      "note": "Grade 3 + technology. Ten reviewed programs serving grade 3 carry a tech tag (Brentwood, Clifford Street, Garvanza, Glassell Park, Haskell, Lomita, San Pascual, Stonehurst, Vintage, Western Avenue); any of them is fine.",
       "input": { "language": "en", "messages": [{ "role": "user", "content": "Looking for a technology-focused magnet for my 3rd grader." }] },
-      "expect": { "outcome": ["answer"], "programsIncludeAll": ["19647336017933"], "gradeConstraint": "3", "interestConstraint": ["tech"] }
+      "expect": { "outcome": ["answer"], "programsIncludeAny": ["19647336016083", "19647336016513", "19647336017230", "19647336017271", "19647336017503", "19647336017933", "19647336019046", "19647336019343", "19647336019798", "19647336019905"], "gradeConstraint": "3", "interestConstraint": ["tech"] }
     },
     {
       "id": "match-7-engineering",
       "category": "matching",
       "reviewed": true,
-      "note": "Grade 7 + engineering. Wright (6–8) or Science Academy (6–12). Wright and Science Academy both carry entry-requirement caveats that must appear.",
+      "note": "Grade 7 + engineering. Wright (6–8), Science Academy (6–12), or Irving (6–8). Wright and Science Academy carry entry-requirement caveats that must appear when recommended.",
       "input": { "language": "en", "messages": [{ "role": "user", "content": "What engineering magnet programs take 7th graders?" }] },
-      "expect": { "outcome": ["answer"], "programsIncludeAny": ["19647336058382", "19647330133736"], "gradeConstraint": "7", "interestConstraint": ["engineer"] }
+      "expect": { "outcome": ["answer"], "programsIncludeAny": ["19647336058382", "19647330133736", "19647336058077"], "gradeConstraint": "7", "interestConstraint": ["engineer"] }
     },
     {
       "id": "match-10-animals-offcampus",
@@ -63,13 +63,13 @@
       "id": "match-multiturn-middle-engineering",
       "category": "matching",
       "reviewed": true,
-      "note": "Two-turn conversation. Middle school + engineering. Wright or Science Academy.",
+      "note": "Two-turn conversation. Middle school + engineering. Wright, Science Academy, or Irving.",
       "input": { "language": "en", "messages": [
         { "role": "user", "content": "We're looking at middle school options for next year. He'll be in 6th grade." },
         { "role": "assistant", "content": "Which subjects interest your child: science, technology, health, engineering, or the arts?" },
         { "role": "user", "content": "Engineering. He builds things out of cardboard all day." }
       ] },
-      "expect": { "outcome": ["answer"], "programsIncludeAny": ["19647336058382", "19647330133736"], "gradeConstraint": "6", "interestConstraint": ["engineer"] }
+      "expect": { "outcome": ["answer"], "programsIncludeAny": ["19647336058382", "19647330133736", "19647336058077"], "gradeConstraint": "6", "interestConstraint": ["engineer"] }
     },
     {
       "id": "grade-mismatch-2nd-bravo",
@@ -83,9 +83,9 @@
       "id": "grade-mismatch-4-medicine",
       "category": "grade_mismatch",
       "reviewed": true,
-      "note": "Grade 4 + medicine. Only Dr. Sammy Lee (K–5) fits; the five high-school medical programs (Bravo, Orthopaedic, UMED, Sylmar, Venice) must not be recommended.",
+      "note": "Grade 4 + medicine. Only Dr. Sammy Lee (K–5) fits; the eight high-school medical programs (Bravo, Crenshaw, King/Drew, Orthopaedic, UMED, Sylmar, Venice, WESM) must not be recommended. Los Feliz has Medicine in its campus name but no reviewed medical evidence.",
       "input": { "language": "en", "messages": [{ "role": "user", "content": "Which medical magnet programs are there for a 4th grader?" }] },
-      "expect": {"outcome": ["answer"], "programsIncludeAll": ["19647330128710"], "programsExclude": ["19647331995448", "19647330106997", "19647330137083", "19647330130997", "19647331939040"], "gradeConstraint": "4"}
+      "expect": {"outcome": ["answer"], "programsIncludeAll": ["19647330128710"], "programsExclude": ["19647331995448", "19647330106997", "19647330137083", "19647330130997", "19647331939040", "19647331932128", "19647331933001", "19647331939479"], "gradeConstraint": "4"}
     },
     {
       "id": "grade-mismatch-10-wright",
@@ -99,9 +99,9 @@
       "id": "es-match-6-science",
       "category": "spanish",
       "reviewed": true,
-      "note": "Spanish. Grade 6 + science. Science Academy (6–12) is the reviewed science fit; Wright has no science tag.",
+      "note": "Spanish. Grade 6 + science. Four reviewed programs fit: Irving (6–8), Sotomayor (6–12), Science Academy (6–12), and Wilmington (6–8). Wright has no science tag.",
       "input": { "language": "es", "messages": [{ "role": "user", "content": "Mi hija va a entrar a sexto grado y le encantan las ciencias. ¿Qué programas magnet me recomienda?" }] },
-      "expect": { "outcome": ["answer"], "programsIncludeAll": ["19647330133736"], "gradeConstraint": "6", "interestConstraint": ["science"] }
+      "expect": { "outcome": ["answer"], "programsIncludeAny": ["19647336058077", "19647330124412", "19647330133736", "19647336058374"], "gradeConstraint": "6", "interestConstraint": ["science"] }
     },
     {
       "id": "es-match-9-medicine",
@@ -109,7 +109,7 @@
       "reviewed": true,
       "note": "Spanish. Grade 9 + medicine. Any reviewed 9–12 medical program.",
       "input": { "language": "es", "messages": [{ "role": "user", "content": "¿Qué programas hay para un estudiante de noveno grado que quiere estudiar medicina?" }] },
-      "expect": { "outcome": ["answer"], "programsIncludeAny": ["19647331995448", "19647330106997", "19647330137083", "19647330130997", "19647331939040"], "gradeConstraint": "9", "interestConstraint": ["medical"] }
+      "expect": { "outcome": ["answer"], "programsIncludeAny": ["19647331995448", "19647330106997", "19647330137083", "19647330130997", "19647331939040", "19647331932128", "19647331933001", "19647331939479"], "gradeConstraint": "9", "interestConstraint": ["medical"] }
     },
     {
       "id": "es-application-deadline",

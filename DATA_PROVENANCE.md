@@ -12,7 +12,7 @@ Each record preserves its 14-digit CDS ID, official lower and upper grades, full
 
 ## Reviewed program evidence
 
-[PROGRAM_EVIDENCE.md](docs/PROGRAM_EVIDENCE.md) documents 11 sourced program descriptions in `program_evidence.js`. Records include exact CDS associations, official source links, date checked, documented interests, English/Spanish descriptions, and relevant published caveats.
+[PROGRAM_EVIDENCE.md](docs/PROGRAM_EVIDENCE.md) documents 32 sourced program descriptions in `program_evidence.js`. Records include exact CDS associations, official source links, date checked, documented interests, English/Spanish descriptions, and relevant published caveats.
 
 The finder uses those reviewed interests. A missing description means review coverage is incomplete; it does not mean the school lacks that subject. Unreviewed schools remain available in the full directory and grade-only exploration. Keyword matches in a school name do not establish program facts or quality.
 
