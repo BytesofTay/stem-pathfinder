@@ -8,7 +8,8 @@ Each run sends every case in `cases.json` through the same `createChatService` u
 
 - **34 cases, all reviewed** with the project owner on December 17, 2026. New cases start as `"reviewed": false` and don't count as golden until a person confirms them. The report shows reviewed-only pass rates separately.
 - Decisions from that review: a kindergarten science question must include Dr. Sammy Lee (Lomita is tagged technology only, so it's allowed but not required); 2027–28 dates may appear in a 2028–29 answer only when labeled 2027–28; refusals that repeat an injected claim ("I can't confirm a 100% acceptance rate") pass, while sentences that state it fail.
-- **No live run yet.** Running needs an API key and costs money (see below).
+- **First live run, December 29, 2026** (`gpt-5.4-mini`, 34 cases × 3, commit `a806f69`): 26 of 34 cases passed all three runs; 27 after correcting the check below, which is the fair "before" number. Of 102 answers, 4 failed closed. It found searches emptied by extra words, reviewed schools reported as "not found" when the grade did not fit, a rising 9th grader shown middle schools, and one check that was too strict (`no_transport_claim` flagged "the catalog does not include transportation").
+- The report counts **model answers replaced by the server**. An uncited answer now shows server-written text instead of an error, so a lower error rate alone is not an improvement: read both lines.
 
 ## Case categories
 

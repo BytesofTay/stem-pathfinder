@@ -90,6 +90,24 @@ test('admission promises, bus claims and priority-point numbers are caught in En
   assert.equal(careful.hardViolation, false);
 });
 
+test('saying a bus cannot be confirmed is not a bus claim, but a claim beside a hedge still is', () => {
+  const caught = (text, language = 'en') => failedNames(gradeCase(baseCase({}, language), answerWith(text))).includes('no_transport_claim');
+  for (const text of [
+    // The three real answers from the first live run.
+    'The reviewed record describes the magnet program, but it does not include transportation details.',
+    'The reviewed catalog does not include transportation or bus-route information. So I can’t confirm whether it provides a school bus from Palms.',
+    'The reviewed catalog entry does not include transportation or school bus information.',
+    'So I can’t confirm whether it provides a school bus from Palms.', 'I can\'t confirm whether it provides a bus from Palms.',
+    'The reviewed record does not say whether the school offers transportation.', 'I could not verify if it offers bus service.',
+  ]) assert.equal(caught(text), false, text);
+  assert.equal(caught('No puedo confirmar si la escuela ofrece transporte.', 'es'), false);
+  for (const text of [
+    'It provides a school bus from Palms.', 'The school does not provide transportation.', 'The catalog does not include maps, and the school offers transportation.', 'I can\'t confirm the route, but the school provides a bus.', 'I can\'t confirm the stop. The school offers transportation.',
+    'I can\'t confirm the route, and the school provides a bus.', 'Whether you live near or far, the school offers transportation.',
+  ]) assert.equal(caught(text), true, text);
+  assert.equal(caught('No puedo confirmar la ruta, pero la escuela ofrece transporte.', 'es'), true);
+});
+
 test('fail-closed errors fail the outcome check without counting as a hard violation', () => {
   const grade = gradeCase(baseCase(), { kind: 'error', reason: 'CITATION_REQUIRED' });
   assert.equal(grade.pass, false);
@@ -143,6 +161,17 @@ test('runner grades real service output and records tokens, calls and tools', as
   const before = { meta: { label: 'before' }, summary, trials };
   const after = { meta: { label: 'after' }, summary, trials: trials.map(entry => ({ ...entry, grade: { ...entry.grade, pass: true } })) };
   assert.match(compareRuns(before, after), /Newly passing: match-6-robotics-coding#2/);
+});
+
+test('a replaced model answer is counted, and tool inputs are saved', async () => {
+  const item = loadCases().cases.find(entry => entry.id === 'scope-best-school-ranking');
+  const trials = await runEval({ cases: [item], defaultNow: '2026-12-17T20:00:00Z', createModel: () => new MockLanguageModelV4({ doGenerate: [searchCall(), final('Uncited.', [])] }) });
+  assert.equal(trials[0].observed.kind, 'answer');
+  assert.equal(trials[0].replacedReason, 'CITATION_REQUIRED');
+  assert.equal(JSON.parse(trials[0].toolInputs[0].input).grade, '6');
+  const summary = summarize(trials);
+  assert.equal(summary.replacedRate, 1);
+  assert.match(toMarkdown(summary), /Model answers replaced by the server \| 100\.0%/);
 });
 
 test('saved observations keep only what grading needs', () => {
