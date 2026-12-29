@@ -22,6 +22,7 @@ const unavailable = error => error instanceof ChatUnavailableError && error.code
 
 // These tests use the real SDK tool loop with a CPU-only model or mocked HTTP fetch.
 const GRADE_6_TECH = ['19647330133736', '19647336019905', '19647336058077', '19647336058374', '19647336058382'];
+const [WESTERN, IRVING, WILMINGTON, WRIGHT] = ['19647336019905', '19647336058077', '19647336058374', '19647336058382'];
 const searchIds = async input => (await createChatTools().searchVerifiedPrograms(input)).programs.map(program => program.schoolId);
 
 test('keywords rank grade and interest matches instead of hiding them', async () => {
@@ -30,9 +31,48 @@ test('keywords rank grade and interest matches instead of hiding them', async ()
   }
 });
 
-test('programs matching more keywords come first', async () => {
-  const [first] = await searchIds({ grade: '6', interests: ['tech', 'engineer'], query: 'coding' });
-  assert.equal(first, '19647336019905');
+test('programs whose record lists the topic for that grade come first', async () => {
+  // Western Avenue lists coding for K–5 only, so it must not lead for grade 6.
+  assert.deepEqual((await searchIds({ grade: '6', interests: ['tech', 'engineer'], query: 'coding' })).slice(0, 2).sort(), [academy.schoolId, WRIGHT]);
+  assert.equal((await searchIds({ grade: '3', interests: ['tech'], query: 'coding' }))[0], WESTERN);
+});
+
+test('search labels which requested topics each record supports for the grade', async () => {
+  const { programs } = await createChatTools().searchVerifiedPrograms({ grade: '6', interests: ['tech', 'engineer'], query: 'robotics or coding' });
+  const support = Object.fromEntries(programs.map(program => [program.schoolId, program.topicSupport]));
+  assert.deepEqual(support[academy.schoolId], { listed: ['robotics', 'coding'], otherGradesOnly: [], notListed: [] });
+  assert.deepEqual(support[WRIGHT], { listed: ['robotics', 'coding'], otherGradesOnly: [], notListed: [] });
+  assert.deepEqual(support[WILMINGTON], { listed: ['robotics'], otherGradesOnly: [], notListed: ['coding'] });
+  assert.deepEqual(support[WESTERN], { listed: [], otherGradesOnly: [{ topic: 'coding', grades: 'K–5' }], notListed: ['robotics'] });
+  assert.deepEqual(support[IRVING], { listed: [], otherGradesOnly: [], notListed: ['robotics', 'coding'] });
+});
+
+test('topic labels come from the family message in either language, and only when a topic is named', async () => {
+  const search = latestUserMessage => createChatTools({ latestUserMessage }).searchVerifiedPrograms({ grade: '6', interests: ['tech'], query: null });
+  for (const message of ['Does it have robotics?', '¿Tiene robótica?']) {
+    assert.deepEqual((await search(message)).programs.find(program => program.schoolId === IRVING).topicSupport.notListed, ['robotics'], message);
+  }
+  assert((await search('Which programs fit?')).programs.every(program => program.topicSupport === undefined));
+  // "program" is not "programming", and a grade range equal to the request is not a limit.
+  const [western] = (await createChatTools({ latestUserMessage: 'Any coding program?' }).searchVerifiedPrograms({ grade: '3', interests: ['tech'], query: 'Western' })).programs;
+  assert.deepEqual(western.topicSupport, { listed: ['coding'], otherGradesOnly: [], notListed: [] });
+});
+
+test('the server flags cited programs whose record does not support the topic', async () => {
+  const cite = id => citation(VERIFIED_PROGRAMS.find(program => program.schoolId === id));
+  const ask = (content, language, answer, ids, grade = '6') => createChatService({ model: sdkModel([
+    call('searchVerifiedPrograms', { grade, interests: ['tech', 'engineer'], query: 'robotics coding' }), final(answer, ids.map(cite)),
+  ]) })(body(content, { language }));
+  const question = 'Which programs have robotics or coding for a 6th grader?';
+  const { answer } = await ask(question, 'en', 'Programs with robotics or coding.', [academy.schoolId, WILMINGTON, WESTERN, IRVING]);
+  assert.match(answer, /Irving STEAM Magnet: The reviewed information does not mention robotics or coding\./);
+  assert.match(answer, /Western Avenue T\.E\.C\.H\. Magnet: The reviewed information does not mention robotics, and lists coding only for grades K–5\./);
+  assert.doesNotMatch(answer, /(?:Science Academy|Wilmington)[^\n]*does not mention/);
+  const spanish = await ask('¿Qué programas tienen robótica o programación para 6.º grado?', 'es', 'Programas.', [WESTERN, IRVING]);
+  assert.match(spanish.answer, /Irving STEAM Magnet: La información revisada no menciona robótica ni programación\./);
+  assert.match(spanish.answer, /Western[^\n]*no menciona robótica y menciona programación solo para los grados K–5\./);
+  const younger = await ask('Which programs have coding for a 3rd grader?', 'en', 'Programs with coding.', [WESTERN], '3');
+  assert.doesNotMatch(younger.answer, /does not mention|only for grades/);
 });
 
 test('topic keywords without interests return programs matching any of them', async () => {
