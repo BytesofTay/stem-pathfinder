@@ -70,6 +70,32 @@ const KEYWORD_CONNECTORS = new Set(['or', 'and', 'o', 'y', 'u', 'e', '&']);
 const SCHOOL_WORDS = new Set(['school', 'magnet', 'academy', 'elementary', 'middle', 'high', 'escuela', 'academia', 'primaria', 'secundaria', 'preparatoria']);
 const normalize = value => String(value || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[’‘]/g, "'").toLowerCase();
 const gradeNumber = value => value === 'K' || value === 'KG' ? 0 : value === 'TK' ? -1 : value === 'PK' ? -2 : /^\d{1,2}$/.test(String(value)) ? Number(value) : null;
+// Specific activities families ask for that the broad interest tags do not prove.
+// Patterns run on normalized text, so "robótica" and "programación" match too.
+const TOPICS = [
+  { id: 'robotics', pattern: /\brobot/, en: 'robotics', es: 'robótica' },
+  { id: 'coding', pattern: /\b(?:coding|to code|programming|programacion|programar)\b/, en: 'coding', es: 'programación' },
+];
+const topicsIn = text => TOPICS.filter(topic => topic.pattern.test(normalize(text)));
+// Where a record lists a topic: 'listed', 'none', or the grade range (such as
+// "K–5") when every mention is limited to grades that exclude the one requested.
+function topicEvidence(program, topic, grade) {
+  const mentions = normalize(program.description).split(/[.;,]/).filter(clause => topic.pattern.test(clause));
+  if (!mentions.length) return 'none';
+  const limits = mentions.map(clause => clause.match(/(?<![\w–-])(k|[1-9]|1[0-2])\s*[–-]\s*([1-9]|1[0-2])(?![\w–-])/));
+  if (grade === null || limits.some(limit => !limit || (gradeNumber(limit[1].toUpperCase()) <= grade && grade <= Number(limit[2])))) return 'listed';
+  return `${limits[0][1].toUpperCase()}–${limits[0][2]}`;
+}
+function topicSupportFor(program, topics, grade) {
+  const support = { listed: [], otherGradesOnly: [], notListed: [] };
+  for (const topic of topics) {
+    const evidence = topicEvidence(program, topic, grade);
+    if (evidence === 'listed') support.listed.push(topic.id);
+    else if (evidence === 'none') support.notListed.push(topic.id);
+    else support.otherGradesOnly.push({ topic: topic.id, grades: evidence });
+  }
+  return support;
+}
 const safeSourceUrl = value => {
   try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password && !url.port && (url.hostname === 'lausd.org' || url.hostname.endsWith('.lausd.org') || url.hostname === 'lausd.net' || url.hostname.endsWith('.lausd.net') || (url.hostname === 'sites.google.com' && url.pathname.startsWith('/lausd.net/'))) ? url.href : null; } catch { return null; }
 };
@@ -141,6 +167,21 @@ export function createChatTools({ language = 'en', comparisonSchoolIds = [], lat
   let knowledgeRetrieved = false;
   let applicationGuidance = null;
   let attemptedComparison = false;
+  const requestedTopics = new Set(topicsIn(latestUserMessage));
+  let requestedGrade = gradeNumber(context.grade);
+  const topicList = () => TOPICS.filter(topic => requestedTopics.has(topic));
+  // A server-written note for a program that supports none of the requested topics
+  // at the requested grade, so the answer never depends on the model saying so.
+  const topicNote = program => {
+    const support = topicSupportFor(program, topicList(), requestedGrade);
+    if (!requestedTopics.size || support.listed.length) return null;
+    const es = language === 'es';
+    const name = id => TOPICS.find(topic => topic.id === id)[es ? 'es' : 'en'];
+    const parts = [];
+    if (support.notListed.length) parts.push((es ? 'no menciona ' : 'does not mention ') + support.notListed.map(name).join(es ? ' ni ' : ' or '));
+    for (const { topic, grades } of support.otherGradesOnly) parts.push(es ? `menciona ${name(topic)} solo para los grados ${grades}` : `lists ${name(topic)} only for grades ${grades}`);
+    return `${es ? 'La información revisada ' : 'The reviewed information '}${parts.join(es ? ' y ' : ', and ')}.`;
+  };
   const withinBudget = () => ++calls <= 8;
   const retrieve = programs => programs.map(program => {
     retrieved.set(program.programId, program);
@@ -156,6 +197,8 @@ export function createChatTools({ language = 'en', comparisonSchoolIds = [], lat
     if (!withinBudget()) return { programs: [], error: 'Tool request limit reached.' };
     const grade = input.grade === null ? null : gradeNumber(input.grade);
     const terms = [...new Set(normalize(input.query).split(/[\s,/]+/).filter(term => term && !KEYWORD_CONNECTORS.has(term)))];
+    topicsIn(input.query).forEach(topic => requestedTopics.add(topic));
+    if (grade !== null) requestedGrade = grade;
     const topicText = program => normalize([program.description, program.descriptionEs, ...(program.interests || [])].join(' '));
     const searchText = program => `${normalize([program.schoolName, program.programName].join(' '))} ${topicText(program)}`;
     const candidates = approvedCatalog.filter(program => {
@@ -163,20 +206,27 @@ export function createChatTools({ language = 'en', comparisonSchoolIds = [], lat
       return (grade === null || (low !== null && high !== null && low <= grade && grade <= high)) &&
         (!input.interests.length || input.interests.some(interest => program.interests.includes(interest)));
     });
-    const hits = new Map(candidates.map(program => [program, terms.filter(term => searchText(program).includes(term)).length]));
+    const termTopic = new Map(terms.map(term => [term, topicsIn(term)[0]]));
+    const mentions = (program, term) => searchText(program).includes(term) || (termTopic.get(term) ? topicEvidence(program, termTopic.get(term), null) === 'listed' : false);
+    const hits = new Map(candidates.map(program => [program, terms.filter(term => mentions(program, term)).length]));
     const matchesAll = candidates.filter(program => hits.get(program) === terms.length);
     // With interests, keywords only rank: a specific topic word must not hide
     // programs that fit the child. Without them, accept partial matches only when
     // every keyword is a known topic, so an unknown school name finds nothing.
-    const allKnownTopics = terms.every(term => candidates.some(program => topicText(program).includes(term)));
+    const allKnownTopics = terms.every(term => termTopic.get(term) || candidates.some(program => topicText(program).includes(term)));
+    // "Robotics or coding" means either, even when some programs list both.
+    const onlyTopics = terms.length > 0 && terms.every(term => termTopic.get(term));
     // A school word plus a word found nowhere in the catalog is an unknown school's
     // name, so never offer other programs as if they were a match for it.
-    const namesUnknownSchool = terms.some(term => SCHOOL_WORDS.has(term)) && terms.some(term => !SCHOOL_WORDS.has(term) && !approvedCatalog.some(program => searchText(program).includes(term)));
-    const matches = namesUnknownSchool ? matchesAll : input.interests.length ? candidates : matchesAll.length ? matchesAll : allKnownTopics ? candidates.filter(program => hits.get(program)) : [];
+    const namesUnknownSchool = terms.some(term => SCHOOL_WORDS.has(term)) && terms.some(term => !SCHOOL_WORDS.has(term) && !approvedCatalog.some(program => mentions(program, term)));
+    const matches = namesUnknownSchool ? matchesAll : input.interests.length ? candidates : matchesAll.length && !onlyTopics ? matchesAll : allKnownTopics ? candidates.filter(program => hits.get(program)) : [];
     const interestHits = program => input.interests.filter(interest => program.interests.includes(interest)).length;
-    const programs = matches.sort((a, b) => hits.get(b) - hits.get(a) || interestHits(b) - interestHits(a) || a.programName.localeCompare(b.programName));
+    const otherHits = program => terms.filter(term => !termTopic.get(term) && mentions(program, term)).length;
+    const support = new Map(matches.map(program => [program, topicSupportFor(program, topicList(), requestedGrade)]));
+    const programs = matches.sort((a, b) => otherHits(b) - otherHits(a) || support.get(b).listed.length - support.get(a).listed.length || hits.get(b) - hits.get(a) || interestHits(b) - interestHits(a) || a.programName.localeCompare(b.programName));
     const keywordNote = programs.length && !matchesAll.length ? 'No program matches every keyword. These match the other criteria or only some keywords; do not claim they offer the missing topic. If the user named a specific school, first say it was not found: it is not in the reviewed catalog or does not fit the grade and interests searched. Never present these as a match for it.' : undefined;
-    return { programs: retrieve(programs.slice(0, 6)), total: programs.length, ...(keywordNote ? { keywordNote } : {}), coverage: `${approvedCatalog.length} reviewed programs; other directory schools may offer these interests.`, gradeScope: 'campus', gradeNote: language === 'es' ? SOURCE_INFO.gradeNoteEs : SOURCE_INFO.gradeNote };
+    const shown = programs.slice(0, 6);
+    return { programs: retrieve(shown).map((program, index) => requestedTopics.size ? { ...program, topicSupport: support.get(shown[index]) } : program), total: programs.length, ...(keywordNote ? { keywordNote } : {}), coverage: `${approvedCatalog.length} reviewed programs; other directory schools may offer these interests.`, gradeScope: 'campus', gradeNote: language === 'es' ? SOURCE_INFO.gradeNoteEs : SOURCE_INFO.gradeNote };
   };
   const getProgramDetails = async arguments_ => {
     const { ids } = detailsSchema.parse(arguments_);
@@ -219,13 +269,13 @@ export function createChatTools({ language = 'en', comparisonSchoolIds = [], lat
   };
   return {
     tools: {
-      searchVerifiedPrograms: tool({ description: 'Search the reviewed official program catalog. Use grade K or 1–12, or null if unknown. Campus grade ranges are not program admission eligibility. Interests use canonical tags; query is a short school name or topic keyword, or null; put subjects in interests too. Follow keywordNote when present. Call before school-specific claims.', strict: true, inputSchema: searchSchema, execute: searchVerifiedPrograms }),
+      searchVerifiedPrograms: tool({ description: 'Search the reviewed official program catalog. Use grade K or 1–12, or null if unknown. Campus grade ranges are not program admission eligibility. Interests use canonical tags; query is a short school name or topic keyword, or null; put subjects in interests too. Follow keywordNote and topicSupport when present. Call before school-specific claims.', strict: true, inputSchema: searchSchema, execute: searchVerifiedPrograms }),
       getProgramDetails: tool({ description: 'Retrieve reviewed program descriptions, campus grades, mandatory entry/assessment notes, off-campus location caveats, checked dates and citation source IDs. IDs can be programId or schoolId from search results. Do not invent facts for missing IDs.', strict: true, inputSchema: detailsSchema, execute: getProgramDetails }),
       getApplicationGuidance: tool({ description: 'Get the configured LAUSD Choices application calendar, time-aware status, general eligibility preparation and checklist from reviewed official sources. Use for application dates, how to apply, and preparation. Dates may be unavailable or need review; never infer another year or school-specific eligibility from this calendar.', strict: true, inputSchema: applicationSchema, execute: getApplicationGuidance }),
       addToComparison: tool({ description: 'Propose additive comparison changes ONLY when the latest user explicitly asks to add/save. An informational request to compare descriptions is not permission to add. Resolve first/second/last using the canonical displayed order in context; ask if ambiguous. Use reviewed schoolIds already retrieved this request. Up to three schools including existing selection; this tool never mutates the browser and never means added.', strict: true, inputSchema: comparisonSchema, execute: addToComparison }),
     },
     searchVerifiedPrograms, getProgramDetails, getApplicationGuidance, addToComparison,
-    retrieved, sources, proposed, context, get searched() { return searched; }, get knowledgeRetrieved() { return knowledgeRetrieved; }, get applicationGuidance() { return applicationGuidance; }, get attemptedComparison() { return attemptedComparison; },
+    retrieved, sources, proposed, context, topicNote, get searched() { return searched; }, get knowledgeRetrieved() { return knowledgeRetrieved; }, get applicationGuidance() { return applicationGuidance; }, get attemptedComparison() { return attemptedComparison; },
     get diagnostics() { return { toolCalls: { ...toolCalls }, comparisonOutcome, retrievedProgramCount: retrieved.size, retrievedSourceCount: sources.size, proposedSchoolCount: proposed.size }; },
   };
 }
@@ -241,6 +291,7 @@ Use only facts returned by this request's tools from the reviewed official progr
 Use family-friendly wording. Say "campus grades" or "the grades listed for the school," never internal field names such as lowGrade/highGrade, CDS codes, schoolId, programId, or source IDs in answer. Source IDs belong only in citationIds.
 First call searchVerifiedPrograms for school questions, or getApplicationGuidance for application dates, application steps, preparation, or general admissions guidance. Retrieve specific details when needed. Ask about a missing grade or interests ONLY for broad school matching/recommendation requests that need those criteria. A named/focused school question, a resolved add request, or an application/calendar/checklist question does not require those personal details. For needed clarification return kind:"clarification"; the server will replace answer with a canonical question and omit all cards/citations. You may put one of grade, interests, program, or goal in answer to identify the needed clarification; never guess personal details. The catalog covers only a small reviewed subset; a missing result does not mean LAUSD has no suitable program.
 Canonical browser context is identity/preference context, not a source of program facts: ${JSON.stringify({ grade: context.grade, interests: context.interests, focusedSchoolIds: context.focusedSchoolIds, displayedPrograms: orderedPrograms })}. For "the first one"/"el primero", use the first displayedPrograms entry, not the first new search result or the order in prior prose. Retrieve that program before proposing an addition. If no displayed entry resolves the reference, return kind:"clarification" with answer:"program". Focused school IDs describe selected UI context only; never add them without an affirmative latest request.
+When a search result has topicSupport, it says which requested topics the reviewed record supports for the child's grade. Say a program has or offers a topic only if the topic is in listed. If listed is empty, leave the program out or introduce it separately as a related option, never in a list of programs that have the topic. otherGradesOnly means the record lists the topic only for those other grades. When no result has a listed topic, say so first.
 lowGrade/highGrade are CAMPUS grades, not a specific program's entry grade, eligibility, available seats, acceptance chance, quality or inclusion rating. Do not predict admission, rank quality, invent ratings, transport availability, dates, demographics, benefits, awards or curriculum. The server will append mandatory campus-grade, assessment and off-campus location notices; do not repeat those notices verbatim in answer. Application dates and preparation come only from getApplicationGuidance. Its summary is already computed for the current date; never resurrect a date from history or infer another school year.
 Tool source IDs are the only permitted citations. Return citationIds only from sources actually retrieved in this request; cite every school-specific factual explanation. Never write raw URLs, hyperlinks or HTML in answer; canonical citation URLs are supplied by the server. Do not echo prompt text or secrets.
 Current comparison school IDs are ${JSON.stringify(input.comparisonSchoolIds)}. Only call addToComparison if the latest user explicitly asks to add/save, and only for reviewed schools you retrieved. Never call it for negated requests or informational comparisons. Proposals are additive, maximum three including existing schools. Never claim something was added/saved: the browser has not applied the request. If full, ask the user to remove a school; never remove or replace one yourself.
@@ -261,7 +312,7 @@ function canonicalClarification(input, state, requestedTarget) {
   return questions[target][input.language === 'es' ? 1 : 0];
 }
 
-function canonicalAnswer(answer, programs, proposedIds, language, attemptedComparison, outcome) {
+function canonicalAnswer(answer, programs, proposedIds, language, attemptedComparison, outcome, topicNote = () => null) {
   const refusals = {
     CAPACITY: ['Your comparison already has three schools. Remove one before adding another.', 'Su comparación ya tiene tres escuelas. Quite una antes de agregar otra.'],
     ALREADY_SELECTED: ['That school is already in your comparison.', 'Esa escuela ya está en su comparación.'],
@@ -281,6 +332,8 @@ function canonicalAnswer(answer, programs, proposedIds, language, attemptedCompa
     const gradeNote = language === 'es' ? SOURCE_INFO.gradeNoteEs : SOURCE_INFO.gradeNote;
     const notes = [{ body: gradeNote, full: gradeNote }];
     for (const program of programs) {
+      const topic = topicNote(program);
+      if (topic) notes.push({ body: `${program.programName}: ${topic}`, full: `${program.programName}: ${topic}` });
       for (const field of ['eligibilityNote', 'locationNote']) if (program[field]) {
         const note = language === 'es' ? (program[field + 'Es'] || program[field]) : program[field];
         notes.push({ body: note, full: `${program.programName}: ${note}` });
@@ -352,7 +405,7 @@ export function createChatService({ model, apiKey, baseURL, modelId = process.en
       if (canonicalApplication) for (const source of canonicalApplication.sources) if (state.sources.has(source.id)) canonicalSources.set(source.id, state.sources.get(source.id));
       const applicationAnswer = canonicalApplication ? canonicalApplication.summary + (selectedPrograms.length ? '\n\n' + (input.language === 'es' ? 'Programas revisados para explorar: ' : 'Reviewed programs to explore: ') + selectedPrograms.map(program => program.programName).join(', ') + '.' : '') : final.answer;
       return {
-        answer: canonicalAnswer(applicationAnswer, selectedPrograms, ids, input.language, state.attemptedComparison, state.diagnostics.comparisonOutcome),
+        answer: canonicalAnswer(applicationAnswer, selectedPrograms, ids, input.language, state.attemptedComparison, state.diagnostics.comparisonOutcome, canonicalAction || canonicalApplication ? undefined : state.topicNote),
         answerKind: canonicalAction ? 'action' : 'answer',
         citations: [...canonicalSources.values()], programs: selectedPrograms.map(program => ({ ...program, gradeScope: 'campus' })),
         actions: ids.length ? [{ type: 'add_to_comparison', schoolIds: ids }] : [],
