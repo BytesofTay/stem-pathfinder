@@ -66,6 +66,7 @@ export function canonicalizeChatContext(context = {}, catalog = VERIFIED_PROGRAM
     interests: [...new Set(context.interests || [])].filter(interest => INTERESTS.includes(interest)).slice(0, 5),
   };
 }
+const KEYWORD_CONNECTORS = new Set(['or', 'and', 'o', 'y', 'u', 'e', '&']);
 const normalize = value => String(value || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[’‘]/g, "'").toLowerCase();
 const gradeNumber = value => value === 'K' || value === 'KG' ? 0 : value === 'TK' ? -1 : value === 'PK' ? -2 : /^\d{1,2}$/.test(String(value)) ? Number(value) : null;
 const safeSourceUrl = value => {
@@ -153,14 +154,25 @@ export function createChatTools({ language = 'en', comparisonSchoolIds = [], lat
     knowledgeRetrieved = true;
     if (!withinBudget()) return { programs: [], error: 'Tool request limit reached.' };
     const grade = input.grade === null ? null : gradeNumber(input.grade);
-    const terms = normalize(input.query).split(/\s+/).filter(Boolean);
-    const programs = approvedCatalog.filter(program => {
+    const terms = [...new Set(normalize(input.query).split(/[\s,/]+/).filter(term => term && !KEYWORD_CONNECTORS.has(term)))];
+    const topicText = program => normalize([program.description, program.descriptionEs, ...(program.interests || [])].join(' '));
+    const searchText = program => `${normalize([program.schoolName, program.programName].join(' '))} ${topicText(program)}`;
+    const candidates = approvedCatalog.filter(program => {
       const low = gradeNumber(program.lowGrade), high = gradeNumber(program.highGrade);
-      const text = normalize([program.schoolName, program.programName, program.description, program.descriptionEs, ...(program.interests || [])].join(' '));
       return (grade === null || (low !== null && high !== null && low <= grade && grade <= high)) &&
-        (!input.interests.length || input.interests.some(interest => program.interests.includes(interest))) && terms.every(term => text.includes(term));
-    }).sort((a, b) => input.interests.filter(interest => b.interests.includes(interest)).length - input.interests.filter(interest => a.interests.includes(interest)).length || a.programName.localeCompare(b.programName));
-    return { programs: retrieve(programs.slice(0, 6)), total: programs.length, coverage: `${approvedCatalog.length} reviewed programs; other directory schools may offer these interests.`, gradeScope: 'campus', gradeNote: language === 'es' ? SOURCE_INFO.gradeNoteEs : SOURCE_INFO.gradeNote };
+        (!input.interests.length || input.interests.some(interest => program.interests.includes(interest)));
+    });
+    const hits = new Map(candidates.map(program => [program, terms.filter(term => searchText(program).includes(term)).length]));
+    const matchesAll = candidates.filter(program => hits.get(program) === terms.length);
+    // With interests, keywords only rank: a specific topic word must not hide
+    // programs that fit the child. Without them, accept partial matches only when
+    // every keyword is a known topic, so an unknown school name finds nothing.
+    const allKnownTopics = terms.every(term => candidates.some(program => topicText(program).includes(term)));
+    const matches = input.interests.length ? candidates : matchesAll.length ? matchesAll : allKnownTopics ? candidates.filter(program => hits.get(program)) : [];
+    const interestHits = program => input.interests.filter(interest => program.interests.includes(interest)).length;
+    const programs = matches.sort((a, b) => hits.get(b) - hits.get(a) || interestHits(b) - interestHits(a) || a.programName.localeCompare(b.programName));
+    const keywordNote = programs.length && !matchesAll.length ? 'No program matches every keyword. These match the other criteria or only some keywords; do not claim they offer the missing topic. If the user named a specific school, say it is not in the reviewed catalog instead of substituting these.' : undefined;
+    return { programs: retrieve(programs.slice(0, 6)), total: programs.length, ...(keywordNote ? { keywordNote } : {}), coverage: `${approvedCatalog.length} reviewed programs; other directory schools may offer these interests.`, gradeScope: 'campus', gradeNote: language === 'es' ? SOURCE_INFO.gradeNoteEs : SOURCE_INFO.gradeNote };
   };
   const getProgramDetails = async arguments_ => {
     const { ids } = detailsSchema.parse(arguments_);
@@ -203,7 +215,7 @@ export function createChatTools({ language = 'en', comparisonSchoolIds = [], lat
   };
   return {
     tools: {
-      searchVerifiedPrograms: tool({ description: 'Search the reviewed official program catalog. Use grade K or 1–12, or null if unknown. Campus grade ranges are not program admission eligibility. Interests use canonical tags; query is a short school/program keyword or null. Call before school-specific claims.', strict: true, inputSchema: searchSchema, execute: searchVerifiedPrograms }),
+      searchVerifiedPrograms: tool({ description: 'Search the reviewed official program catalog. Use grade K or 1–12, or null if unknown. Campus grade ranges are not program admission eligibility. Interests use canonical tags; query is a short school name or topic keyword, or null; put subjects in interests too. Follow keywordNote when present. Call before school-specific claims.', strict: true, inputSchema: searchSchema, execute: searchVerifiedPrograms }),
       getProgramDetails: tool({ description: 'Retrieve reviewed program descriptions, campus grades, mandatory entry/assessment notes, off-campus location caveats, checked dates and citation source IDs. IDs can be programId or schoolId from search results. Do not invent facts for missing IDs.', strict: true, inputSchema: detailsSchema, execute: getProgramDetails }),
       getApplicationGuidance: tool({ description: 'Get the configured LAUSD Choices application calendar, time-aware status, general eligibility preparation and checklist from reviewed official sources. Use for application dates, how to apply, and preparation. Dates may be unavailable or need review; never infer another year or school-specific eligibility from this calendar.', strict: true, inputSchema: applicationSchema, execute: getApplicationGuidance }),
       addToComparison: tool({ description: 'Propose additive comparison changes ONLY when the latest user explicitly asks to add/save. An informational request to compare descriptions is not permission to add. Resolve first/second/last using the canonical displayed order in context; ask if ambiguous. Use reviewed schoolIds already retrieved this request. Up to three schools including existing selection; this tool never mutates the browser and never means added.', strict: true, inputSchema: comparisonSchema, execute: addToComparison }),

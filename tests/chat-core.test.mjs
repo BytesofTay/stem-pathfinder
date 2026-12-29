@@ -21,6 +21,39 @@ const sdkModel = steps => new MockLanguageModelV4({ doGenerate: steps });
 const unavailable = error => error instanceof ChatUnavailableError && error.code === 'UPSTREAM_ERROR' && error.status === 502 && !/secret|account|token/i.test(error.message);
 
 // These tests use the real SDK tool loop with a CPU-only model or mocked HTTP fetch.
+const GRADE_6_TECH = ['19647330133736', '19647336019905', '19647336058077', '19647336058374', '19647336058382'];
+const searchIds = async input => (await createChatTools().searchVerifiedPrograms(input)).programs.map(program => program.schoolId);
+
+test('keywords rank grade and interest matches instead of hiding them', async () => {
+  for (const query of ['robotics', 'coding', 'robotics coding', 'robotics or coding', 'minecraft']) {
+    assert.deepEqual((await searchIds({ grade: '6', interests: ['tech', 'engineer'], query })).sort(), GRADE_6_TECH, query);
+  }
+});
+
+test('programs matching more keywords come first', async () => {
+  const [first] = await searchIds({ grade: '6', interests: ['tech', 'engineer'], query: 'coding' });
+  assert.equal(first, '19647336019905');
+});
+
+test('topic keywords without interests return programs matching any of them', async () => {
+  const either = [...new Set([...await searchIds({ grade: '6', interests: [], query: 'robotics' }), ...await searchIds({ grade: '6', interests: [], query: 'coding' })])].sort();
+  assert(either.length > 1);
+  for (const query of ['robotics coding', 'robotics or coding']) assert.deepEqual((await searchIds({ grade: '6', interests: [], query })).sort(), either, query);
+});
+
+test('an unknown school name without interests still finds nothing', async () => {
+  for (const query of ['Hogwarts Aerospace Magnet', 'Palms Middle School']) for (const grade of [null, '6']) {
+    assert.deepEqual(await searchIds({ grade, interests: [], query }), [], query);
+  }
+});
+
+test('search says when no program matches every keyword', async () => {
+  const search = query => createChatTools().searchVerifiedPrograms({ grade: '6', interests: ['tech'], query });
+  assert.match((await search('Hogwarts')).keywordNote, /not in the reviewed catalog/i);
+  assert.equal((await search('coding')).keywordNote, undefined);
+  assert.equal((await search(null)).keywordNote, undefined);
+});
+
 test('search uses actual campus range, canonical interests, and partial-coverage language', async () => {
   const tools = createChatTools();
   const grade9 = await tools.searchVerifiedPrograms({ grade: '9', interests: ['engineer'], query: null });
