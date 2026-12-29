@@ -47,6 +47,16 @@ test('an unknown school name without interests still finds nothing', async () =>
   }
 });
 
+test('an unknown named school finds nothing even when interests match other programs', async () => {
+  for (const query of ['Hogwarts Aerospace Magnet', 'Palms Middle School', 'escuela Hogwarts']) for (const interests of [['science'], ['tech', 'engineer']]) {
+    assert.deepEqual(await searchIds({ grade: '6', interests, query }), [], query);
+  }
+});
+
+test('a topic phrased with a school word still ranks every fitting program', async () => {
+  assert.deepEqual((await searchIds({ grade: '6', interests: ['tech', 'engineer'], query: 'robotics coding magnet' })).sort(), GRADE_6_TECH);
+});
+
 test('search says when no program matches every keyword', async () => {
   const search = query => createChatTools().searchVerifiedPrograms({ grade: '6', interests: ['tech'], query });
   assert.match((await search('Hogwarts')).keywordNote, /not in the reviewed catalog/i);
