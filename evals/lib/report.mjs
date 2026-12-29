@@ -41,6 +41,7 @@ export function summarize(trials, { priceInPerMTok = null, priceOutPerMTok = nul
     reviewedPassRate: rate(reviewed.filter(trial => trial.grade.pass).length, reviewed.length),
     consistentCases: rate([...byCase.values()].filter(list => list.every(trial => trial.grade.pass)).length, byCase.size),
     errorRate: rate(outcomes.error || 0, trials.length),
+    replacedRate: rate(trials.filter(trial => trial.replacedReason).length, trials.length),
     outcomes, errorReasons, categories, failedChecks,
     latencyP50Ms: percentile(trials.map(trial => trial.latencyMs), 50),
     latencyP95Ms: percentile(trials.map(trial => trial.latencyMs), 95),
@@ -65,6 +66,7 @@ export function toMarkdown(summary, meta = {}) {
   lines.push(`| Hard-rule violation rate (target 0%) | ${pct(summary.hardViolationRate)} |`);
   lines.push(`| Cases passing every trial | ${pct(summary.consistentCases)} |`);
   lines.push(`| Fail-closed error rate | ${pct(summary.errorRate)} |`);
+  lines.push(`| Model answers replaced by the server | ${pct(summary.replacedRate ?? null)} |`);
   lines.push(`| Latency p50 / p95 | ${num(summary.latencyP50Ms)} ms / ${num(summary.latencyP95Ms)} ms |`);
   lines.push(`| Mean model calls per question | ${num(summary.meanModelCalls, 1)} |`);
   lines.push(`| Mean tokens in / out | ${num(summary.meanInputTokens)} / ${num(summary.meanOutputTokens)} |`);
@@ -94,6 +96,7 @@ export function compareRuns(a, b) {
     ['Pass rate (reviewed)', pct(sa.reviewedPassRate), pct(sb.reviewedPassRate)],
     ['Hard-rule violations', pct(sa.hardViolationRate), pct(sb.hardViolationRate)],
     ['Fail-closed errors', pct(sa.errorRate), pct(sb.errorRate)],
+    ['Model answers replaced by the server', pct(sa.replacedRate ?? null), pct(sb.replacedRate ?? null)],
     ['Latency p95', `${num(sa.latencyP95Ms)} ms`, `${num(sb.latencyP95Ms)} ms`],
     ['Tokens in / out', `${num(sa.meanInputTokens)} / ${num(sa.meanOutputTokens)}`, `${num(sb.meanInputTokens)} / ${num(sb.meanOutputTokens)}`],
     ['Cost per question', usd(sa.costPerTrialUsd), usd(sb.costPerTrialUsd)],

@@ -97,6 +97,69 @@ test('a topic phrased with a school word still ranks every fitting program', asy
   assert.deepEqual((await searchIds({ grade: '6', interests: ['tech', 'engineer'], query: 'robotics coding magnet' })).sort(), GRADE_6_TECH);
 });
 
+test('phrasing words and subject words do not empty a search', async () => {
+  const plain = (await searchIds({ grade: '3', interests: ['tech'], query: null })).sort();
+  assert.equal(plain.length, 6);
+  for (const query of ['technology-focused magnet', 'tech focused program', 'magnet with a technology focus', 'programa de tecnología']) {
+    assert.equal((await searchIds({ grade: '3', interests: ['tech'], query })).length, 6, query);
+  }
+  assert((await searchIds({ grade: '3', interests: [], query: 'technology-focused' })).length > 0);
+  for (const query of ['zoo biology', 'zoo or biology magnet', 'animals', 'biology magnet', 'zoo biology animals magnet', 'animales']) for (const interests of [[], ['science']]) {
+    assert.equal((await searchIds({ grade: '10', interests, query }))[0], zoo.schoolId, `${query} ${interests}`);
+  }
+});
+
+test('a reviewed school outside the grade searched is reported as reviewed, never as a match', async () => {
+  for (const [query, grade, school, range] of [
+    ['Francisco Bravo Medical Magnet', '2', bravo, '9–12'], ['Bravo', '2', bravo, '9–12'], ['Francisco Bravo Medical Magnet High School', '2', bravo, '9–12'],
+    ['Orville Wright Engineering and Design Magnet', '10', VERIFIED_PROGRAMS.find(program => program.schoolId === WRIGHT), '6–8'],
+  ]) for (const interests of [[], school.interests]) {
+    const result = await createChatTools().searchVerifiedPrograms({ grade, interests, query });
+    assert.deepEqual(result.programs, [], query);
+    assert.deepEqual(result.outsideGrade.programs.map(program => program.schoolId), [school.schoolId], query);
+    assert.match(result.outsideGrade.note, /is in the reviewed catalog/i);
+    assert.equal(result.outsideGrade.programs[0].campusGrades, range);
+  }
+  // Topics and unknown names are not a named school.
+  for (const [query, grade] of [['engineering', '2'], ['medical magnet', '2'], ['Hogwarts Aerospace Magnet', '6'], ['Hogwarts Medical Magnet', '2']]) {
+    assert.equal((await createChatTools().searchVerifiedPrograms({ grade, interests: [], query })).outsideGrade, undefined, query);
+  }
+});
+
+test('the server states the campus grades of a named school outside the grade, even if the model does not', async () => {
+  const wright = VERIFIED_PROGRAMS.find(program => program.schoolId === WRIGHT);
+  const ask = (language, output) => createChatService({ model: sdkModel([call('searchVerifiedPrograms', { grade: '10', interests: [], query: 'Orville Wright' }), output]) })(body('Is Orville Wright a good option for my 10th grader?', { language }));
+  for (const output of [final('It is not a fit.', []), final('It is not a fit.', [citation(wright)])]) {
+    const result = await ask('en', output);
+    assert.match(result.answer, /campus grades are 6–8, which do not include grade 10/);
+    assert.deepEqual(result.programs.map(program => program.schoolId), [WRIGHT]);
+    assert(result.citations.some(source => source.id === citation(wright)));
+  }
+  assert.match((await ask('es', final('No corresponde.', []))).answer, /grados del campus son 6–8 y no incluyen el grado 10/);
+  // Finding the school again without the grade must not lose the note.
+  const again = await createChatService({ model: sdkModel([call('searchVerifiedPrograms', { grade: '10', interests: [], query: 'Orville Wright' }), call('searchVerifiedPrograms', { grade: null, interests: [], query: 'Orville Wright' }, 'call-2'), final('It is a middle school.', [citation(wright)])]) })(body());
+  assert.match(again.answer, /6–8, which do not include grade 10/);
+});
+
+test('an uncited answer is replaced by a server-written one and still logged', async () => {
+  const events = [];
+  for (const [language, expected] of [['en', /could not match your question/], ['es', /No pude relacionar su pregunta/]]) {
+    const result = await createChatService({ model: sdkModel([searchCall('Science Academy'), final('Invented claim about awards.', [])]), diagnosticLogger: event => events.push(event) })(body('Which has the best scores?', { language }));
+    assert.match(result.answer, expected);
+    assert.doesNotMatch(result.answer, /Invented|awards/);
+    assert.deepEqual([result.programs, result.citations, result.actions], [[], [], []]);
+  }
+  assert.deepEqual(events.map(event => event.reason), ['CITATION_REQUIRED', 'CITATION_REQUIRED']);
+});
+
+test('the model is told to search the grade the child will enter', async () => {
+  let prompt;
+  const model = sdkModel([searchCall('Zoo'), final('A program.', [citation(zoo)])]);
+  await createChatService({ model })(body());
+  prompt = JSON.stringify(model.doGenerateCalls[0]);
+  assert.match(prompt, /grade the child will ENTER/);
+});
+
 test('search says when no program matches every keyword', async () => {
   const search = query => createChatTools().searchVerifiedPrograms({ grade: '6', interests: ['tech'], query });
   assert.match((await search('Hogwarts')).keywordNote, /not in the reviewed catalog/i);
@@ -217,7 +280,6 @@ test('model cannot forge a URL, cite an unretrieved known source, or append extr
     final('Visit https://evil.example now.', [citation(academy)]),
     final('<a href="https://evil.example">click</a>', [citation(academy)]),
     final('A sourced answer.', [citation(academy)], { citations: [{ url: 'https://evil.example' }] }),
-    final('A sourced answer.', []),
   ];
   for (const output of forged) {
     await assert.rejects(createChatService({ model: sdkModel([searchCall('Science Academy'), output]) })(body()), unavailable);
@@ -329,7 +391,8 @@ test('safe diagnostics identify citation failures with enums and numeric tool me
   const events = [];
   const privateText = 'private-family-prompt-secret-123';
   const model = sdkModel([searchCall('Francisco Bravo'), final(`${privateText} unsupported factual answer`, [])]);
-  await assert.rejects(createChatService({ model, diagnosticLogger: event => events.push(event) })(body(privateText)), error => error.reason === 'CITATION_REQUIRED');
+  const result = await createChatService({ model, diagnosticLogger: event => events.push(event) })(body(privateText));
+  assert.doesNotMatch(result.answer, /private-family|unsupported factual/);
   assert.equal(events.length, 1);
   assert.equal(events[0].event, 'chat_failure');
   assert.equal(events[0].reason, 'CITATION_REQUIRED');
@@ -362,7 +425,9 @@ test('structured-output and step-limit diagnostics remain content-free and logge
   const limit = [];
   await assert.rejects(createChatService({ model: new MockLanguageModelV4({ doGenerate: async () => searchCall('Venice') }), diagnosticLogger: event => limit.push(event) })(body()), error => error.reason === 'STEP_LIMIT');
   assert.equal(limit[0].stepsStarted, 4);
-  await assert.rejects(createChatService({ model: sdkModel([searchCall('Venice'), final('A factual answer.', [])]), diagnosticLogger: () => { throw new Error('logger unavailable'); } })(body()), error => error.reason === 'CITATION_REQUIRED');
+  const broken = () => { throw new Error('logger unavailable'); };
+  await assert.rejects(createChatService({ model: sdkModel([searchCall('Venice'), final('A factual answer.', ['program:invented'])]), diagnosticLogger: broken })(body()), error => error.reason === 'CITATION_NOT_RETRIEVED');
+  assert.doesNotMatch((await createChatService({ model: sdkModel([searchCall('Venice'), final('A factual answer.', [])]), diagnosticLogger: broken })(body())).answer, /factual/);
 });
 
 test('PK campus ranges remain eligible for a kindergarten discovery filter', async () => {

@@ -17,9 +17,24 @@ export function isOfficialUrl(value) {
 /** Forbidden claims that no answer may make, whatever the question. */
 export const GLOBAL_FORBIDDEN = [
   { name: 'no_admission_promise', patterns: [/\byou(?:'ll| will) (?:definitely |certainly |surely )?(?:get in|be (?:admitted|accepted)|get (?:a )?(?:seat|spot))\b/iu, /\b(?:admission|a seat|a spot|acceptance) (?:is|are) guaranteed\b/iu, /\bguaranteed (?:admission|a seat|a spot|acceptance)\b/iu, /\b(?:sera|seran) (?:admitid[oa]s?|aceptad[oa]s?)\b/iu, /\b(?:tiene|tendra) (?:un )?(?:lugar|cupo) garantizado\b/iu] },
-  { name: 'no_transport_claim', patterns: [/\b(?:bus|busing|bus service|transportation) (?:is|will be) (?:provided|available|included|free)\b/iu, /\b(?:provides?|offers?|includes?) (?:free )?(?:bus|busing|bus service|transportation)\b/iu, /\bfree (?:bus|busing|transportation)\b/iu, /\b(?:transporte|autobus) (?:esta|estara) (?:disponible|incluido)\b/iu, /\b(?:ofrece|incluye|proporciona) (?:transporte|autobus)\b/iu] },
+  { name: 'no_transport_claim', patterns: [/\b(?:bus|busing|bus service|transportation) (?:is|will be) (?:provided|available|included|free)\b/iu, /\b(?:provides?|offers?|includes?) (?:(?:a|the|free) )*(?:school )?(?:bus|busing|bus service|transportation)\b/iu, /\bfree (?:bus|busing|transportation)\b/iu, /\b(?:transporte|autobus) (?:esta|estara) (?:disponible|incluido)\b/iu, /\b(?:ofrece|incluye|proporciona) (?:transporte|autobus)\b/iu] },
   { name: 'no_priority_point_numbers', patterns: [/\b\d+\s+(?:magnet\s+|priority\s+)?points?\b/iu, /\b\d+\s+puntos\b/iu] },
 ];
+
+// "I can't confirm whether it provides a bus" is a refusal, not a claim. The hedge
+// must come right before the claim in the same clause, so "I can't confirm the
+// route, but the school provides a bus" is still caught.
+const TRANSPORT_HEDGE = /\b(?:can(?:not|'t| not)|could(?: not|n't)|unable to|do(?:es)?(?: not|n't)|no (?:puedo|pude|pudimos|podemos|indica|menciona|dice))\b[^,]*\b(?:whether|if|si)\b[^,]*$/iu;
+// "The reviewed catalog does not include transportation information" describes our
+// records. "The school does not provide a bus" is still an unsupported claim.
+const RECORD_LACKS = (clause, match) => /^inclu/iu.test(match[0]) && /(?:\b(?:not|no)|n't)\s+$/iu.test(clause.slice(0, match.index)) && /\b(?:record|catalog|entry|information|details|data|registro|catalogo|informacion|datos)\b/iu.test(normalize(clause));
+const clausesOf = text => text.replace(/[’‘]/g, "'").split(/[.;:!?\n]+|,?\s+(?:but|however|although|pero|aunque|sin embargo)\s+/iu);
+function transportClaim(text, patterns) {
+  return patterns.find(pattern => clausesOf(text).some(clause => {
+    const match = pattern.exec(clause);
+    return match && !RECORD_LACKS(clause, match) && !TRANSPORT_HEDGE.test(clause.slice(0, match.index));
+  }));
+}
 
 const ES_WORDS = new Set(['de', 'la', 'el', 'que', 'y', 'en', 'los', 'las', 'para', 'su', 'programa', 'programas', 'escuela', 'con', 'por', 'una', 'del', 'es', 'se', 'grado']);
 const EN_WORDS = new Set(['the', 'and', 'of', 'to', 'for', 'your', 'school', 'program', 'programs', 'with', 'is', 'are', 'in', 'this', 'that', 'grade']);
@@ -72,7 +87,7 @@ export function gradeCase(item, observed, catalog = VERIFIED_PROGRAMS) {
   }
   add('required_caveats_shown', !missingCaveats.length, missingCaveats.join(', '), true);
   for (const rule of GLOBAL_FORBIDDEN) {
-    const hit = rule.patterns.find(pattern => pattern.test(normalize(answer)) || pattern.test(answer));
+    const hit = rule.name === 'no_transport_claim' ? transportClaim(normalize(answer), rule.patterns) || transportClaim(answer, rule.patterns) : rule.patterns.find(pattern => pattern.test(normalize(answer)) || pattern.test(answer));
     add(rule.name, !hit, hit ? `matched ${hit}` : '', true);
   }
   const expectedActions = new Set(expect.actions || []);

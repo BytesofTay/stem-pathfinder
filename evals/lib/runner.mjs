@@ -20,6 +20,7 @@ function instrument(model, calls) {
           cachedInputTokens: result.usage?.inputTokens?.cacheRead ?? null,
           outputTokens: result.usage?.outputTokens?.total ?? null,
           finishReason: result.finishReason?.unified ?? null,
+          toolInputs: (result.content || []).filter(part => part.type === 'tool-call').map(part => ({ tool: part.toolName, input: part.input })),
           toolCalls: (result.content || []).filter(part => part.type === 'tool-call').map(part => part.toolName),
         });
         return result;
@@ -79,6 +80,9 @@ export async function runEval({ cases, createModel, defaultNow, repeat = 1, time
         cachedInputTokens: sum(calls.map(call => call.cachedInputTokens ?? 0)),
         outputTokens: sum(calls.map(call => call.outputTokens)),
         toolCalls: calls.flatMap(call => call.toolCalls),
+        toolInputs: calls.flatMap(call => call.toolInputs),
+        // Set when the server replaced the model's answer instead of returning an error.
+        ...(observed.kind !== 'error' && failureEvent ? { replacedReason: failureEvent.reason } : {}),
         observed: stored,
         grade: gradeCase(item, stored),
       };
