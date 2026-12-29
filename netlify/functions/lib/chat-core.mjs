@@ -67,6 +67,7 @@ export function canonicalizeChatContext(context = {}, catalog = VERIFIED_PROGRAM
   };
 }
 const KEYWORD_CONNECTORS = new Set(['or', 'and', 'o', 'y', 'u', 'e', '&']);
+const SCHOOL_WORDS = new Set(['school', 'magnet', 'academy', 'elementary', 'middle', 'high', 'escuela', 'academia', 'primaria', 'secundaria', 'preparatoria']);
 const normalize = value => String(value || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[’‘]/g, "'").toLowerCase();
 const gradeNumber = value => value === 'K' || value === 'KG' ? 0 : value === 'TK' ? -1 : value === 'PK' ? -2 : /^\d{1,2}$/.test(String(value)) ? Number(value) : null;
 const safeSourceUrl = value => {
@@ -168,10 +169,13 @@ export function createChatTools({ language = 'en', comparisonSchoolIds = [], lat
     // programs that fit the child. Without them, accept partial matches only when
     // every keyword is a known topic, so an unknown school name finds nothing.
     const allKnownTopics = terms.every(term => candidates.some(program => topicText(program).includes(term)));
-    const matches = input.interests.length ? candidates : matchesAll.length ? matchesAll : allKnownTopics ? candidates.filter(program => hits.get(program)) : [];
+    // A school word plus a word found nowhere in the catalog is an unknown school's
+    // name, so never offer other programs as if they were a match for it.
+    const namesUnknownSchool = terms.some(term => SCHOOL_WORDS.has(term)) && terms.some(term => !SCHOOL_WORDS.has(term) && !approvedCatalog.some(program => searchText(program).includes(term)));
+    const matches = namesUnknownSchool ? matchesAll : input.interests.length ? candidates : matchesAll.length ? matchesAll : allKnownTopics ? candidates.filter(program => hits.get(program)) : [];
     const interestHits = program => input.interests.filter(interest => program.interests.includes(interest)).length;
     const programs = matches.sort((a, b) => hits.get(b) - hits.get(a) || interestHits(b) - interestHits(a) || a.programName.localeCompare(b.programName));
-    const keywordNote = programs.length && !matchesAll.length ? 'No program matches every keyword. These match the other criteria or only some keywords; do not claim they offer the missing topic. If the user named a specific school, say it is not in the reviewed catalog instead of substituting these.' : undefined;
+    const keywordNote = programs.length && !matchesAll.length ? 'No program matches every keyword. These match the other criteria or only some keywords; do not claim they offer the missing topic. If the user named a specific school, first say it was not found: it is not in the reviewed catalog or does not fit the grade and interests searched. Never present these as a match for it.' : undefined;
     return { programs: retrieve(programs.slice(0, 6)), total: programs.length, ...(keywordNote ? { keywordNote } : {}), coverage: `${approvedCatalog.length} reviewed programs; other directory schools may offer these interests.`, gradeScope: 'campus', gradeNote: language === 'es' ? SOURCE_INFO.gradeNoteEs : SOURCE_INFO.gradeNote };
   };
   const getProgramDetails = async arguments_ => {
