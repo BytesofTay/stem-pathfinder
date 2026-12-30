@@ -126,6 +126,27 @@ test('a reviewed school outside the grade searched is reported as reviewed, neve
   }
 });
 
+test('STEAM or STEM with a subject is a kind of program, not a school name', async () => {
+  // Several elementary schools have both words in their names; a 9th grader's
+  // family asking for "STEAM arts" must still get the high schools.
+  const highSchoolArts = (await searchIds({ grade: '9', interests: ['arts'], query: null })).sort();
+  assert.equal(highSchoolArts.length, 3);
+  for (const query of ['STEAM magnet arts', 'STEAM arts', 'art STEAM']) {
+    assert.deepEqual((await searchIds({ grade: '9', interests: ['arts'], query })).sort(), highSchoolArts, query);
+  }
+  for (const [query, grade] of [['STEAM science', '9'], ['STEAM math magnet', '10'], ['STEAM music', '3'], ['STEAM design', '3']]) {
+    const result = await createChatTools().searchVerifiedPrograms({ grade, interests: ['science', 'tech', 'engineer', 'arts'], query });
+    assert.equal(result.outsideGrade, undefined, query);
+    assert(result.programs.length > 0, query);
+  }
+  // A real school name that contains STEAM is still recognized.
+  for (const query of ['Glassell Park STEAM Magnet', 'Irving STEAM', 'Los Feliz STEMM Magnet']) {
+    const result = await createChatTools().searchVerifiedPrograms({ grade: '10', interests: ['arts'], query });
+    assert.deepEqual(result.programs, [], query);
+    assert.equal(result.outsideGrade.programs.length, 1, query);
+  }
+});
+
 test('the server states the campus grades of a named school outside the grade, even if the model does not', async () => {
   const wright = VERIFIED_PROGRAMS.find(program => program.schoolId === WRIGHT);
   const ask = (language, output) => createChatService({ model: sdkModel([call('searchVerifiedPrograms', { grade: '10', interests: [], query: 'Orville Wright' }), output]) })(body('Is Orville Wright a good option for my 10th grader?', { language }));
@@ -704,4 +725,51 @@ test('a family never sees a distance offer the model makes, and the model is tol
   assert.match(answer, /^Venice fits\./);
   assert.doesNotMatch(answer, /distance/);
   assert.match(JSON.stringify(model.doGenerateCalls[0].prompt), /no location data/);
+});
+
+const vagueSearch = (query = null, extra = {}) => call('searchVerifiedPrograms', { grade: null, interests: [], query, ...extra });
+const askUncited = (content, search, extra = {}, events = []) => createChatService({ model: sdkModel([search, final('Try some schools.', [])]), diagnosticLogger: event => events.push(event) })(body(content, extra));
+
+test('a vague request for a school gets the grade question instead of "could not match"', async () => {
+  const events = [];
+  // The missed answer from the December 29, 2026 run searched with nothing at all.
+  for (const [content, query] of [
+    ['What school should my kid go to?', null], ['What school should my kid go to?', 'school recommendation'],
+    ['Can you recommend something?', null], ['Where should I send my daughter?', 'best schools'], ['Help me find a good magnet.', 'magnets'],
+  ]) {
+    const result = await askUncited(content, vagueSearch(query), {}, events);
+    assert.equal(result.answer, 'What grade will your child enter for the school year you are applying for?', content);
+    assert.equal(result.answerKind, 'clarification');
+    assert.deepEqual([result.programs, result.citations, result.actions], [[], [], []]);
+  }
+  const spanish = await askUncited('¿A qué escuela debería ir mi hijo?', vagueSearch('recomendación escuela'), { language: 'es' });
+  assert.equal(spanish.answer, '¿A qué grado ingresará su hijo en el año escolar para el que solicita?');
+  // The discarded model answer is still logged, so evals keep counting it.
+  assert.deepEqual(events.map(event => event.reason), Array(5).fill('CITATION_REQUIRED'));
+});
+
+test('a vague request asks for interests when the browser already knows the grade', async () => {
+  const result = await askUncited('What school should my kid go to?', vagueSearch(), { context: currentContext([], { grade: '6', interests: [] }) });
+  assert.match(result.answer, /^Which subjects interest your child/);
+});
+
+test('the grade question is not used when the family or the search was specific', async () => {
+  for (const [content, search] of [
+    ['What school is best for a 6th grader?', vagueSearch()],
+    ['¿Qué escuela es buena para sexto grado?', vagueSearch()],
+    ['Which school is good for kindergarten?', vagueSearch()],
+    ['What school should my kid go to?', vagueSearch(null, { grade: '6' })],
+    ['What school should my kid go to?', vagueSearch(null, { interests: ['science'] })],
+    ['Is admission guaranteed if I apply on time?', vagueSearch()],
+    ['How much does the bus cost?', vagueSearch()],
+  ]) {
+    const result = await askUncited(content, search);
+    assert.match(result.answer, /^I could not match your question/, content);
+    assert.equal(result.answerKind, 'answer');
+  }
+  // A named school that is not in the catalog keeps the model's "not found" answer.
+  assert.equal((await askUncited('Which school is Hogwarts magnet near?', vagueSearch('Hogwarts'))).answer, 'Try some schools.');
+  // An earlier message already gave the grade.
+  const followUp = await createChatService({ model: sdkModel([vagueSearch(), final('Try some schools.', [])]) })({ ...body(), messages: [{ role: 'user', content: 'My son is going into 6th grade.' }, { role: 'assistant', content: 'What does he like?' }, { role: 'user', content: 'Not sure. What school do you recommend?' }] });
+  assert.match(followUp.answer, /^I could not match your question/);
 });

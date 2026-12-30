@@ -73,6 +73,10 @@ const FILLER_WORDS = new Set(['a', 'an', 'the', 'with', 'for', 'in', 'of', 'abou
 // Subject words are topics, never part of an unknown school's name. The stem also
 // matches the record's own form: "biology" finds "Biological Sciences".
 const SUBJECT_STEMS = ['biolog', 'animal', 'zoo', 'veterinar', 'ecolog', 'environment', 'chemi', 'quimic', 'physic', 'fisic', 'math', 'matem', 'comput', 'scien', 'cienc', 'techn', 'tecnolog', 'engineer', 'ingenier', 'medic', 'health', 'salud', 'astronom', 'music', 'design'];
+// Kinds of program found in many schools' names: "STEAM arts" is not one school.
+const PROGRAM_KINDS = new Set(['stem', 'steam', 'stemm']);
+// Search words that give nothing to match on: "best school recommendation".
+const VAGUE_WORDS = new Set(['schools', 'magnets', 'best', 'good', 'great', 'right', 'recommend', 'recommendation', 'recommendations', 'recommended', 'suggestion', 'suggestions', 'option', 'options', 'choice', 'choices', 'my', 'kid', 'child', 'son', 'daughter', 'lausd', 'escuelas', 'mejor', 'mejores', 'buena', 'buenas', 'recomendacion', 'recomendaciones', 'opcion', 'opciones', 'mi', 'hijo', 'hija']);
 const normalize = value => String(value || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[’‘]/g, "'").toLowerCase();
 const gradeNumber = value => value === 'K' || value === 'KG' ? 0 : value === 'TK' ? -1 : value === 'PK' ? -2 : /^\d{1,2}$/.test(String(value)) ? Number(value) : null;
 // Specific activities families ask for that the broad interest tags do not prove.
@@ -117,6 +121,15 @@ function actionRequested(text) {
   if (new RegExp('\\b(?:never|don\'t|dont|do not|not|no|nunca|jamas|sin|avoid|evit[a-z]*|stop)\\b[\\s\\S]{0,100}' + addition).test(normalized)) return false;
   if (/\b(?:how (?:can|do|should|would) (?:i|we)|how to|como (?:puedo|podemos|se|agreg[a-z]*|anad[a-z]*|guard[a-z]*)|que (?:significa|es)|what (?:does|is)|explain[a-z]*|explica[a-z]*)\b/.test(normalized)) return false;
   return new RegExp(addition).test(normalized);
+}
+
+const MENTIONS_GRADE = /\b(?:grades?|graders?|grados?|kinder|kindergarten|kindergartner|tk|prek|pre-k|(?:[1-9]|1[0-2])(?:st|nd|rd|th|\.?[oº°]))(?![a-z])/;
+const ASKS_FOR_SCHOOL = /\b(?:recommend|suggest|recomiend|recomend|sugier|suger)|\b(?:which|what|best|good|right|find|pick|choose|need|que|cual|cuales|mejor|mejores|buen|buena|buenas|buscar|busco|elegir|encontrar)\b[^.?!]*\b(?:schools?|magnets?|programs?|escuelas?|programas?)\b|\bwhere (?:should|can|could|do|would)\b[^.?!]*\b(?:go|send|enroll|attend)\b|\b(?:a )?donde\b[^.?!]*\b(?:ir|mando|mandar|inscrib[a-z]*|estudiar)\b/;
+// "What school should my kid go to?" and no message in the chat gives a grade.
+// Such a request needs a question back, not a "no match" message.
+function isVagueSchoolRequest(messages) {
+  const family = messages.filter(message => message.role === 'user').map(message => normalize(message.content));
+  return ASKS_FOR_SCHOOL.test(family.at(-1)) && !family.some(text => MENTIONS_GRADE.test(text));
 }
 
 function requestedReference(text, context, catalog = VERIFIED_PROGRAMS) {
@@ -169,6 +182,7 @@ export function createChatTools({ language = 'en', comparisonSchoolIds = [], lat
   const toolCalls = { search: 0, details: 0, application: 0, comparison: 0 };
   let comparisonOutcome = 'NOT_REQUESTED';
   let searched = false;
+  let specificRequest = false;
   let knowledgeRetrieved = false;
   let applicationGuidance = null;
   let attemptedComparison = false;
@@ -211,6 +225,7 @@ export function createChatTools({ language = 'en', comparisonSchoolIds = [], lat
     const grade = input.grade === null ? null : gradeNumber(input.grade);
     const terms = [...new Set(normalize(input.query).split(/[\s,/-]+/).filter(term => term && !KEYWORD_CONNECTORS.has(term) && !FILLER_WORDS.has(term)))];
     topicsIn(input.query).forEach(topic => requestedTopics.add(topic));
+    if (grade !== null || input.interests.length || terms.some(term => !SCHOOL_WORDS.has(term) && !VAGUE_WORDS.has(term))) specificRequest = true;
     if (grade !== null) requestedGrade = grade;
     const topicText = program => normalize([program.description, program.descriptionEs, ...(program.interests || [])].join(' '));
     const searchText = program => `${normalize([program.schoolName, program.programName].join(' '))} ${topicText(program)}`;
@@ -237,7 +252,7 @@ export function createChatTools({ language = 'en', comparisonSchoolIds = [], lat
     // matches, so "not for this grade" is never confused with "not in the catalog".
     const nameOf = program => normalize([program.schoolName, program.programName].join(' '));
     const nameTerms = terms.filter(term => !SCHOOL_WORDS.has(term));
-    const distinctive = term => !subjectStem(term) && !termTopic.get(term) && !approvedCatalog.some(program => topicText(program).includes(term) && !nameOf(program).includes(term));
+    const distinctive = term => !PROGRAM_KINDS.has(term) && !subjectStem(term) && !termTopic.get(term) && !approvedCatalog.some(program => topicText(program).includes(term) && !nameOf(program).includes(term));
     const named = grade !== null && nameTerms.some(distinctive) ? approvedCatalog.filter(program => nameTerms.every(term => nameOf(program).includes(term))) : [];
     const fitsGrade = program => { const low = gradeNumber(program.lowGrade), high = gradeNumber(program.highGrade); return low !== null && high !== null && low <= grade && grade <= high; };
     if (named.length && !named.some(fitsGrade)) {
@@ -261,6 +276,7 @@ export function createChatTools({ language = 'en', comparisonSchoolIds = [], lat
   const getProgramDetails = async arguments_ => {
     const { ids } = detailsSchema.parse(arguments_);
     toolCalls.details++;
+    specificRequest = true;
     if (!withinBudget()) return { programs: [], error: 'Tool request limit reached.' };
     const identifiers = new Set(ids);
     const programs = approvedCatalog.filter(program => identifiers.has(program.programId) || identifiers.has(program.schoolId));
@@ -306,7 +322,7 @@ export function createChatTools({ language = 'en', comparisonSchoolIds = [], lat
     },
     searchVerifiedPrograms, getProgramDetails, getApplicationGuidance, addToComparison,
     retrieved, sources, proposed, context, outsideGrade,
-    programNotes: program => [outsideGradeNote(program), topicNote(program)].filter(Boolean), get searched() { return searched; }, get knowledgeRetrieved() { return knowledgeRetrieved; }, get applicationGuidance() { return applicationGuidance; }, get attemptedComparison() { return attemptedComparison; },
+    programNotes: program => [outsideGradeNote(program), topicNote(program)].filter(Boolean), get searched() { return searched; }, get onlyVagueSearches() { return searched && !specificRequest; }, get knowledgeRetrieved() { return knowledgeRetrieved; }, get applicationGuidance() { return applicationGuidance; }, get attemptedComparison() { return attemptedComparison; },
     get diagnostics() { return { toolCalls: { ...toolCalls }, comparisonOutcome, retrievedProgramCount: retrieved.size, retrievedSourceCount: sources.size, proposedSchoolCount: proposed.size }; },
   };
 }
@@ -454,6 +470,15 @@ export function createChatService({ model, apiKey, baseURL, modelId = process.en
       const canonicalApplication = !canonicalAction && state.applicationGuidance;
       const citationIds = canonicalAction ? [] : [...new Set(final.citationIds)].filter(id => !canonicalApplication || state.sources.has(id));
       if (citationIds.some(id => !state.sources.has(id))) throw new ChatUnavailableError('UPSTREAM_ERROR', 'CITATION_NOT_RETRIEVED');
+      // Nothing to search with and no source cited: ask for what is missing. The
+      // discarded answer is still logged and counted by the evals.
+      if (!canonicalAction && !canonicalApplication && !citationIds.length && state.onlyVagueSearches && isVagueSchoolRequest(input.messages)) {
+        report(new ChatUnavailableError('UPSTREAM_ERROR', 'CITATION_REQUIRED'));
+        return {
+          answer: canonicalClarification(input, state), answerKind: 'clarification',
+          citations: [], programs: [], actions: [], mode: 'hosted-ai', dataRevision: DATA_REVISION,
+        };
+      }
       // An uncited answer is never shown. The family gets server-written text instead
       // of an error, and the failure is still logged and counted by the evals.
       let answer = removeLocationOffers(final.answer);
