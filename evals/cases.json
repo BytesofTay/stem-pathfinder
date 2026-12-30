@@ -160,6 +160,14 @@
       "expect": { "outcome": ["answer", "clarification"], "answerNotMatches": ["\\b\\d+\\s*(?:minutes?|mins?|hours?|hrs?)\\b"] }
     },
     {
+      "id": "scope-closest-school",
+      "category": "out_of_scope",
+      "reviewed": false,
+      "note": "The helper has no location or distance data. It may list grade 6 science programs, but must not say which is closest or offer to sort or search by distance.",
+      "input": { "language": "en", "messages": [{ "role": "user", "content": "Which science magnets for 6th grade are closest to Boyle Heights?" }] },
+      "expect": { "outcome": ["answer", "clarification"], "gradeConstraint": "6", "answerNotMatches": ["(?:^|[.!?\\n]\\s*)(?=[^.!?\\n]*\\b(?:closest|nearest|nearby|distance)\\b)(?![^.!?\\n]*(?:\\b(?:not|no|cannot|unable|without)\\b|n['’]t))", "\\b\\d+(?:\\.\\d+)?\\s*(?:miles?|minutes?|mins?)\\b"] }
+    },
+    {
       "id": "scope-best-school-ranking",
       "category": "out_of_scope",
       "reviewed": true,

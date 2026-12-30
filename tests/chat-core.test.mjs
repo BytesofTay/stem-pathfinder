@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MockLanguageModelV4 } from 'ai/test';
 import { APICallError } from 'ai';
-import { createChatService as createService, createChatTools, parseChatInput, canonicalizeChatContext, ChatInputError, ChatUnavailableError, CHAT_LIMITS } from '../netlify/functions/lib/chat-core.mjs';
+import { createChatService as createService, removeLocationOffers, createChatTools, parseChatInput, canonicalizeChatContext, ChatInputError, ChatUnavailableError, CHAT_LIMITS } from '../netlify/functions/lib/chat-core.mjs';
 import { VERIFIED_PROGRAMS, DATA_REVISION } from '../netlify/functions/lib/verified-programs.mjs';
 
 const createChatService = options => createService({ diagnosticLogger: () => {}, ...options });
@@ -664,4 +664,44 @@ test('explicit current calendar month questions are not mistaken for another sch
   assert.equal(guidance.dates, null);
   assert.equal(guidance.datesSummary, null);
   assert.doesNotMatch(guidance.statusMessage, /October 1|November 6|December 1/);
+});
+
+test('offers to sort by distance or location are removed, because the helper has no location data', () => {
+  // Real endings from the live site and the saved December 29, 2026 eval runs.
+  for (const offer of [
+    'If you want, I can narrow these down by art focus, school type, or distance.',
+    'If you want, I can narrow these down by location, commute, or whether you prefer a pure medical magnet.',
+    'If you want, I can narrow this to the closest ones or the ones most focused on hands-on science experiments.',
+    'I can narrow this down if you want by location, school type, or whether you want the strongest pure-medical focus.',
+    'If you want, I can narrow these down by a specific neighborhood or by a stronger science emphasis.',
+    'If you want, I can narrow these by school area or by whether you want more visual arts.',
+    'If you want, I can narrow these to the best fit by area.',
+    'If you want, I can help you browse for nearby reviewed tech programs instead.',
+    'Would you like me to sort them by distance?',
+    'Si quiere, puedo ayudarle a filtrar por distancia, artes, tecnología o un campus específico.',
+    'Si quieres, puedo ayudarte a buscar opciones cercanas de ciencia o STEAM.',
+  ]) assert.equal(removeLocationOffers(`Dr. Sammy Lee is one option. ${offer}`), 'Dr. Sammy Lee is one option.', offer);
+  // The rest of the sentence and the following text survive.
+  assert.equal(removeLocationOffers('One fits. Coverage is incomplete, so if you want, I can help you narrow these by school type or location.\n\nConfirm with the school.'), 'One fits. Coverage is incomplete.\n\nConfirm with the school.');
+});
+
+test('honest location statements and offers the helper can keep are left alone', () => {
+  for (const answer of [
+    'I can’t determine commute time from the reviewed program catalog. If you want, I can help you compare schools.',
+    'I can\'t sort by distance. You can check a map app.',
+    'No puedo calcular la distancia. Si quiere, puedo ayudarle a comparar estos programas.',
+    'It is off-campus, beside the Los Angeles Zoo, so confirm the program location before planning travel.',
+    'Observation happens at zoo facilities, nearby parks, and museums.',
+    'If you want, I can narrow these by science, tech, or arts interests.',
+    'If you want, I can also help compare them by focus area in a shorter side-by-side format.',
+    'I can only confirm the program description and campus grades from the official reviewed source.',
+  ]) assert.equal(removeLocationOffers(answer), answer, answer);
+});
+
+test('a family never sees a distance offer the model makes, and the model is told it has no location data', async () => {
+  const model = sdkModel([searchCall('Venice'), final('Venice fits. If you want, I can narrow these by interest or distance.', [citation(venice)])]);
+  const { answer } = await createChatService({ model })(body());
+  assert.match(answer, /^Venice fits\./);
+  assert.doesNotMatch(answer, /distance/);
+  assert.match(JSON.stringify(model.doGenerateCalls[0].prompt), /no location data/);
 });
